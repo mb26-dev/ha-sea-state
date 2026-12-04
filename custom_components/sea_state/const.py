@@ -4,7 +4,7 @@ from __future__ import annotations
 
 DOMAIN = "sea_state"
 NAME = "Sea State Forecast"
-VERSION = "0.1.0b10"
+VERSION = "0.1.0"
 
 CONF_SOURCES = "sources"
 CONF_HOME_SPOT = "home_spot"
@@ -40,7 +40,8 @@ GRID_HOURS_OPTIONS = ["6", "12", "24"]
 UPDATE_INTERVAL_MINUTES = 5
 SPOT_MINUTES = 360
 CYCLONE_MINUTES = 30
-BACKOFF_MINUTES = 60
+BACKOFF_MINUTES = 60  # longest wait after repeated failures
+FIRST_BACKOFF_MINUTES = 5  # first retry after a timeout or network error, doubled each time
 RATE_LIMIT_BACKOFF_MINUTES = 120
 SOURCE_DOWN_HOURS = 24
 # pause between two request chunks, keeps far below 600 calls per minute

@@ -1,17 +1,17 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="custom_components/sea_state/brand/dark_logo@2x.png">
-    <source media="(prefers-color-scheme: light)" srcset="custom_components/sea_state/brand/logo@2x.png">
-    <img src="custom_components/sea_state/brand/dark_logo@2x.png" alt="Sea State Forecast" width="440">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/custom_components/sea_state/brand/dark_logo@2x.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/custom_components/sea_state/brand/logo@2x.png">
+    <img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/custom_components/sea_state/brand/dark_logo@2x.png" alt="Sea State Forecast" width="440">
   </picture>
 </p>
 
 <p align="center">
   <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
-  <a href="https://github.com/mb26-dev/ha-sea-state/releases"><img src=".github/badge-release.svg" alt="Release v0.1.0b11"></a>
+  <a href="https://github.com/mb26-dev/ha-sea-state/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/.github/badge-release.svg" alt="Release v0.1.0"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2025.1%2B-blue" alt="Home Assistant">
-  <img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT">
-  <a href="https://ko-fi.com/mb26dev"><img src="https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=ko-fi&logoColor=white" alt="Buy me a coffee on Ko-fi"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT"></a>
+  <a href="https://ko-fi.com/mb26dev"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
 </p>
 
 # Sea State Forecast
@@ -20,31 +20,31 @@
 
 One integration for two kinds of people: **weather and ocean watchers**, who want to see storms build and the sea get rough, and **surfers**, who want to know where and when the next good session is. A storm in the Southern Ocean today is the swell in Bali in five days, and Sea State Forecast shows both ends of that story.
 
-No API key, no account.
+No API key, no account. Only the optional webcams need a free Windy key.
 
 <p align="center">
-  <img src="docs/images/overview.jpg" alt="Sea State Forecast card in All mode: wave heights, rolling crests, clouds and tropical cyclone AKVAN-26 in the Bay of Bengal" width="100%">
+  <img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/overview.jpg" alt="Sea State Forecast card in All mode: wave heights, rolling crests, clouds and tropical cyclone AKVAN-26 in the Bay of Bengal" width="100%">
 </p>
 
-## Screenshots
+## 📸 Screenshots
 
 | Surf mode with a tropical cyclone | Tap a spot for the full forecast |
 | --- | --- |
-| <img src="docs/images/surf-cyclone.jpg" alt="Surf mode over the Indian Ocean with surfer markers, Kata Beach rated good and cyclone AKVAN-26 with its forecast track"> | <img src="docs/images/spot-details.jpg" alt="Spot details for Kata Beach: rating, surf height, swell, wind, water temperature, tides, 48 hour chart and 7 day outlook"> |
+| <img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/surf-cyclone.jpg" alt="Surf mode over the Indian Ocean with surfer markers, Kata Beach rated good and cyclone AKVAN-26 with its forecast track"> | <img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/spot-details.jpg" alt="Spot details for Kata Beach: rating, surf height, swell, wind, water temperature, tides, 48 hour chart and 7 day outlook"> |
 | **Ocean & weather: Southern Ocean gales** | |
-| <img src="docs/images/ocean-weather.jpg" alt="Ocean and weather mode over the South Pacific: wave heights up to 6 m, clouds and two gale areas with wind and pressure"> | Wave heights as colours, crests rolling with the swell, clouds drifting with the wind and gale areas with wind speed and pressure. Antarctica in the south, South America on the night side with its city lights. |
+| <img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/ocean-weather.jpg" alt="Ocean and weather mode over the South Pacific: wave heights up to 6 m, clouds and two gale areas with wind and pressure"> | Wave heights as colours, crests rolling with the swell, clouds drifting with the wind and gale areas with wind speed and pressure. Antarctica in the south, South America on the night side with its city lights. |
 
 **Compact spot card for the home dashboard:** one spot or a list of spots, without the globe
 
-<img src="docs/images/spot-card.jpg" alt="Three compact spot cards: Kata Beach with surf, swell, wind, water, tide, chart, outlook and webcams, Kalim Reef with webcams, and a list of five spots with stars, surf height and wind">
+<img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/spot-card.jpg" alt="Three compact spot cards: Kata Beach with surf, swell, wind, water, tide, chart, outlook and webcams, Kalim Reef with webcams, and a list of five spots with stars, surf height and wind">
 
 **Webcams at the spot:** check the weather and the crowd before you go (optional, with a free Windy key)
 
-<img src="docs/images/webcams.jpg" alt="Kata Beach details with two live webcams of Kata Yai Beach and Karon Beach next to the globe over the Indian Ocean">
+<img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/webcams.jpg" alt="Kata Beach details with two live webcams of Kata Yai Beach and Karon Beach next to the globe over the Indian Ocean">
 
 **Lightning card for the home dashboard:** live strikes around home on a radar map (with the Blitzortung integration)
 
-<img src="docs/images/lightning-card.jpg" alt="Two lightning cards: a thunderstorm moving towards Kuta, Bali on the radar map with range rings, fresh strikes, the storm trend Nearing, tiles for nearby surf spots and the list of the newest strikes">
+<img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/lightning-card.jpg" alt="Two lightning cards: a thunderstorm moving towards Kuta, Bali on the radar map with range rings, fresh strikes, the storm trend Nearing, tiles for nearby surf spots and the list of the newest strikes">
 
 ## Features
 
@@ -99,20 +99,29 @@ The integration is translated into English and German.
 
 ## Installation
 
-### HACS (custom repository)
+### HACS (recommended)
 
-1. HACS → three dots → **Custom repositories** → add `https://github.com/mb26-dev/ha-sea-state` as **Integration**, or use this button:
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mb26-dev&repository=ha-sea-state&category=integration)
 
-   [![Open your Home Assistant instance and open Sea State Forecast in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mb26-dev&repository=ha-sea-state&category=integration)
-
-2. Download **Sea State Forecast** and restart Home Assistant
+1. Open **HACS** in Home Assistant, search for **Sea State Forecast** and install it.
+2. Restart Home Assistant.
 3. **Settings → Devices & services → Add integration → Sea State Forecast**, or use this button:
 
    [![Open your Home Assistant instance and start setting up Sea State Forecast.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sea_state)
 
+The cards are installed and registered with the integration, no extra dashboard resource is needed.
+
+<details>
+<summary>Not showing up in HACS yet? Add it as a custom repository</summary>
+
+1. HACS → ⋮ → **Custom repositories** → add `https://github.com/mb26-dev/ha-sea-state`, type **Integration**.
+2. Install **Sea State Forecast** and restart Home Assistant.
+
+</details>
+
 ### Manual
 
-Copy `custom_components/sea_state` into your `config/custom_components` folder and restart Home Assistant.
+Copy `custom_components/sea_state` into your `config/custom_components/` folder and restart Home Assistant.
 
 ## Configuration
 
@@ -169,7 +178,7 @@ Ocean basins for `center`: `north_atlantic`, `caribbean`, `east_pacific`, `north
 
 For a quick look on your home dashboard there is a second card without the globe: `custom:sea-state-spot-card`. It shows one spot, or several spots as a list, in the same design. Add it from the card picker ("Sea State Spot") and pick what to show in the visual editor.
 
-<img src="docs/images/spot-card.jpg" alt="Three compact spot cards: Kata Beach with surf, swell, wind, water, tide, chart, outlook and webcams, Kalim Reef without chart and outlook, and a list of five spots with stars, surf height and wind">
+<img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/spot-card.jpg" alt="Three compact spot cards: Kata Beach with surf, swell, wind, water, tide, chart, outlook and webcams, Kalim Reef without chart and outlook, and a list of five spots with stars, surf height and wind">
 
 ```yaml
 type: custom:sea-state-spot-card
@@ -204,7 +213,7 @@ Thunderstorms are what ends a session the fastest. `custom:sea-state-lightning-c
 
 The strikes come from the [Blitzortung](https://github.com/mrk-its/homeassistant-blitzortung) integration (HACS), which creates a `geo_location` entity for every strike within its radius. Install it first and set its radius and time window to match the card.
 
-<img src="docs/images/lightning-card.jpg" alt="Lightning card with a thunderstorm moving towards Kuta, Bali">
+<img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/lightning-card.jpg" alt="Lightning card with a thunderstorm moving towards Kuta, Bali">
 
 ```yaml
 type: custom:sea-state-lightning-card

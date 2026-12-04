@@ -23,6 +23,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     BACKOFF_MINUTES,
+    FIRST_BACKOFF_MINUTES,
     CACHE_DIR,
     CHUNK_PAUSE_SECONDS,
     CYCLONE_MINUTES,
@@ -273,18 +274,27 @@ class SeaStateData:
 
     def _ok(self, feed: str, now: float) -> None:
         st = self.feed_state.setdefault(feed, {})
-        st.update({"last_ok": now, "last_attempt": now, "retry_after": 0, "error": None, "failing_since": None})
+        st.update({"last_ok": now, "last_attempt": now, "retry_after": 0, "error": None, "failing_since": None, "fails": 0})
 
     def _fail(self, feed: str, now: float, err: FeedError | str) -> None:
         st = self.feed_state.setdefault(feed, {})
         rate_limited = isinstance(err, FeedError) and err.rate_limited
-        minutes = RATE_LIMIT_BACKOFF_MINUTES if rate_limited else BACKOFF_MINUTES
+        fails = int(st.get("fails") or 0) + 1
+        st["fails"] = fails
+        # a single timeout should not leave the data an hour old: 5, 10, 20, 40, then 60 minutes
+        minutes = (
+            RATE_LIMIT_BACKOFF_MINUTES
+            if rate_limited
+            else min(BACKOFF_MINUTES, FIRST_BACKOFF_MINUTES * 2 ** (fails - 1))
+        )
         st["last_attempt"] = now
         st["error"] = str(err)[:300]
         st["retry_after"] = now + minutes * 60
         if not st.get("failing_since"):
             st["failing_since"] = now
-        _LOGGER.warning("Sea State Forecast feed %s failed, next attempt in %s minutes: %s", feed, minutes, err)
+        # one slow answer is normal for public feeds, only repeated failures are worth a warning
+        log = _LOGGER.warning if fails >= 3 or rate_limited else _LOGGER.info
+        log("Sea State Forecast feed %s failed (%s in a row), next attempt in %s minutes: %s", feed, fails, minutes, err)
 
     async def _get(self, url: str, binary: bool = False) -> Any:
         session = async_get_clientsession(self.hass)
