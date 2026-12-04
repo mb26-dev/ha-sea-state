@@ -5,6 +5,7 @@
 First stable release, everything from the betas in one version.
 
 - **More reliable feeds:** after a timeout or network error a feed is retried after 5 minutes, then 10, 20, 40 and at most 60, instead of waiting a full hour; a single slow answer is only logged as info, repeated failures as a warning
+- Webcams: an unreadable answer from Windy (for example an error page) is reported as "not available" instead of an error in the log
 - README: installation through the HACS search, images with absolute links so they also show in the HACS view in Home Assistant
 
 ## 0.1.0b11 (beta)

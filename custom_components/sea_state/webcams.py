@@ -130,6 +130,11 @@ class WebcamClient:
                     raise WebcamError("rate_limited")
                 if resp.status >= 400:
                     raise WebcamError(f"http_{resp.status}")
-                return await resp.json(content_type=None)
+                payload = await resp.json(content_type=None)
         except (aiohttp.ClientError, asyncio.TimeoutError) as err:
             raise WebcamError("unreachable") from err
+        except ValueError as err:  # not JSON, e.g. an error page of a proxy
+            raise WebcamError("invalid_answer") from err
+        if not isinstance(payload, dict):
+            raise WebcamError("invalid_answer")
+        return payload
