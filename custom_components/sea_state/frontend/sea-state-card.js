@@ -16,7 +16,7 @@ import {
 } from "./sea-state-art.js?v=0.1.0b9";
 import "./sea-state-lightning.js?v=0.1.0b9";
 
-const VERSION = "0.2.0b1";
+const VERSION = "0.2.0b2";
 
 // animated SVG markers, shown as <img> above the globe so their own animations run
 const ICON_BASE = new URL("./icons/", import.meta.url);
@@ -2835,7 +2835,8 @@ const SPOT_STYLE = `
   .days .s .stars { font-size: 12px; }
   .days .w { opacity: .7; white-space: nowrap; text-align: right; }
   .note { margin-top: 8px; padding: 6px 9px; border-radius: 10px; display: flex; gap: 8px; align-items: center; font-size: 12px; }
-  .note img { width: 26px; height: 26px; flex: 0 0 26px; }
+  .note > img { width: 26px; height: 26px; flex: 0 0 26px; }
+  .note .spr { display: flex; }
   .note.next { background: rgba(63,212,124,.09); border: 1px solid rgba(63,212,124,.3); }
   .note.shark { background: rgba(239,68,68,.09); border: 1px solid rgba(239,68,68,.32); }
   .note.cyc { background: rgba(255,176,58,.1); border: 1px solid rgba(255,176,58,.4); }
@@ -3064,7 +3065,8 @@ class SeaStateSpotCard extends HTMLElement {
     if (this._show("sharks") && s.sharks) {
       const sh = s.sharks;
       const icon = iconUrl("shark", null);
-      parts.push(`<div class="note shark">${icon ? `<img src="${icon}" alt="">` : "🦈"}<span>Shark area · ${esc(sh.species)}${sh.service ? ` · <a href="${esc(webUrl(sh.service.url))}" target="_blank" rel="noopener">${esc(sh.service.name)}</a>` : ""}</span></div>`);
+      const kinds = sharkSpeciesKeys(sh.species);
+      parts.push(`<div class="note shark">${icon ? `<img src="${icon}" alt="">` : "🦈"}<span>Shark area · ${esc(sh.species)}${sh.service ? ` · <a href="${esc(webUrl(sh.service.url))}" target="_blank" rel="noopener">${esc(sh.service.name)}</a>` : ""}${kinds.length ? `<span class="spr">${kinds.map((k) => sharkImg(k)).join("")}</span>` : ""}</span></div>`);
     }
     if (this._show("sharks") && this._sharksOn(s)) parts.push(`<div class="sharklive" data-spot="${esc(s.id)}">${this._sharksHtml(s.id)}</div>`);
     if (this._show("webcams") && this._camsOn()) parts.push(`<div class="cams" data-spot="${esc(s.id)}">${this._camsHtml(s.id)}</div>`);

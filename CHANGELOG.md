@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0b2 (beta)
+
+- Spot card: the shark area line shows the pictures of the local species too
+
 ## 0.2.0b1 (beta)
 
 - **Live SharkSmart alerts (Australia):** the details of a spot in Australia (globe card and spot card) show the official SharkSmart alerts within 30 km: shark sightings, tagged shark detections and drone or drumline notices, unchanged and with their local issue time
