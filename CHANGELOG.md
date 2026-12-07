@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0b6 (beta)
+
+- Shark journeys: each tagged shark on the globe gets a small card with its species picture, how long ago it was detected, from where to where it swam and how far in how many days, instead of only the tag number
+
 ## 0.2.0b5 (beta)
 
 - Tapping a shark ping or its label opens the journey details

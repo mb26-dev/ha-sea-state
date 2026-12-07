@@ -16,7 +16,7 @@ import {
 } from "./sea-state-art.js?v=0.1.0b9";
 import "./sea-state-lightning.js?v=0.1.0b9";
 
-const VERSION = "0.2.0b5";
+const VERSION = "0.2.0b6";
 
 // animated SVG markers, shown as <img> above the globe so their own animations run
 const ICON_BASE = new URL("./icons/", import.meta.url);
@@ -192,6 +192,24 @@ function sharkSpeciesKeys(text) {
 /** species picture (original artwork shipped with the card) */
 function sharkImg(key, cls = "") {
   return `<img class="${cls}" src="${new URL(`${key}.webp?v=${VERSION}`, SPECIES_BASE).href}" alt="${esc(SHARK_SPECIES[key].name)}" title="${esc(SHARK_SPECIES[key].name)}" loading="lazy">`;
+}
+
+const SHARK_PICS = {};
+/** species picture as an image for the globe canvas (loaded once) */
+function sharkPic(key) {
+  if (!key) return null;
+  let img = SHARK_PICS[key];
+  if (!img) {
+    img = SHARK_PICS[key] = new Image();
+    img.src = new URL(`${key}.webp?v=${VERSION}`, SPECIES_BASE).href;
+  }
+  return img.complete && img.naturalWidth ? img : null;
+}
+
+/** "Main Beach, Merimbula" -> "Merimbula" */
+function shortPlace(text) {
+  const parts = String(text || "").split(",").map((x) => x.trim()).filter(Boolean);
+  return parts.length ? parts[parts.length - 1] : "";
 }
 
 /** points along the great circle between two unit vectors */
@@ -2624,42 +2642,65 @@ class SeaStateCard extends HTMLElement {
         ctx.strokeStyle = "rgba(255,255,255,0.9)";
         ctx.lineWidth = 1.2;
         ctx.stroke();
+        // small card next to the ping: species picture, what it is and where it swam
         let place = null;
         if (showLabels || sel) {
-          const text = `🦈 ${tr.species || "Shark"} #${tr.id}${tr.distance_km != null ? ` · ${this._dist(tr.distance_km)}` : ""}`;
-          ctx.font = "650 11px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+          const key = sharkSpeciesKey(tr.species);
+          const pic = sharkPic(key);
+          const name = key ? SHARK_SPECIES[key].name : tr.species || "Tagged shark";
+          const ms = Date.parse(tr.issued);
+          const line1 = `${name}${Number.isFinite(ms) ? ` · ${ageText(ms)}` : ""}`;
+          const from = shortPlace(tr.release_place), to = shortPlace(tr.receiver || tr.place);
+          const days = tr.released && Number.isFinite(ms) ? Math.max(1, Math.round((ms - Date.parse(`${tr.released}T00:00:00Z`)) / 86400000)) : null;
+          const route = from && to && from !== to ? `${from} → ${to}` : to ? `detected at ${to}` : "";
+          const dist = tr.distance_km != null && tr.distance_km >= 5 ? `${this._dist(tr.distance_km)}${days ? ` in ${days} days` : ""}` : "";
+          const line2 = [route, dist].filter(Boolean).join(" · ");
           ctx.textBaseline = "middle";
-          const tw = ctx.measureText(text).width;
-          // labels of sharks close together stack instead of covering each other
-          for (const dy of [-12, 8, -30, 26, -48, 44, -66, 62]) {
-            const box = { x: now.x + 6, y: now.y + dy - 9, w: tw + 12, h: 18 };
-            if (!labels.some((o) => box.x < o.x + o.w && o.x < box.x + box.w && box.y < o.y + o.h && o.y < box.y + box.h)) {
-              place = { dy, box };
+          ctx.font = "650 11.5px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+          const w1 = ctx.measureText(line1).width;
+          ctx.font = "500 10.5px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+          const w2 = line2 ? ctx.measureText(line2).width : 0;
+          const picW = pic ? 46 : 0;
+          const cw = picW + Math.max(w1, w2) + (pic ? 18 : 14), ch = line2 ? 36 : 22;
+          for (const dy of [-ch / 2 - 14, 14, -ch * 1.5 - 20, ch / 2 + 20, -ch * 2.5 - 26, ch * 1.5 + 26, -ch * 3.5 - 32, ch * 2.5 + 32]) {
+            const box = { x: now.x + 10, y: now.y + dy - ch / 2, w: cw, h: ch };
+            if (!labels.some((o) => box.x < o.x + o.w + 2 && o.x < box.x + box.w + 2 && box.y < o.y + o.h + 2 && o.y < box.y + box.h + 2)) {
+              place = { box };
               break;
             }
           }
-          if (!place && sel) place = { dy: -12, box: null };
-          if (place?.box) labels.push(place.box);
-        }
-        if (place) {
-          const text = `🦈 ${tr.species || "Shark"} #${tr.id}${tr.distance_km != null ? ` · ${this._dist(tr.distance_km)}` : ""}`;
-          const tw = ctx.measureText(text).width;
-          const lx = now.x + 10, ly = now.y + place.dy;
-          if (Math.abs(place.dy) > 14) {
-            ctx.strokeStyle = "rgba(255,180,180,0.5)";
+          if (!place && sel) place = { box: { x: now.x + 10, y: now.y - ch - 14, w: cw, h: ch } };
+          if (place) {
+            labels.push(place.box);
+            const { x, y, w, h } = place.box;
+            // leader line from the ping to the card
+            ctx.strokeStyle = "rgba(255,170,170,0.55)";
             ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.moveTo(now.x + 3, now.y);
-            ctx.lineTo(lx - 4, ly);
+            ctx.moveTo(now.x + 4, now.y);
+            ctx.lineTo(x, y + h / 2);
             ctx.stroke();
+            ctx.fillStyle = sel ? "rgba(40,10,14,0.88)" : "rgba(6,10,18,0.78)";
+            ctx.strokeStyle = sel ? "rgba(255,120,120,0.9)" : "rgba(255,120,120,0.45)";
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(x, y, w, h, 9);
+            else ctx.rect(x, y, w, h);
+            ctx.fill();
+            ctx.stroke();
+            if (pic) {
+              const ph = Math.min(h - 6, (40 * pic.naturalHeight) / pic.naturalWidth);
+              ctx.drawImage(pic, x + 6, y + (h - ph) / 2, 40, ph);
+            }
+            const tx = x + 8 + picW;
+            ctx.font = "650 11.5px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+            ctx.fillStyle = "#ffd0d0";
+            ctx.fillText(line1, tx, line2 ? y + 12 : y + h / 2 + 0.5);
+            if (line2) {
+              ctx.font = "500 10.5px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+              ctx.fillStyle = "rgba(235,240,245,0.85)";
+              ctx.fillText(line2, tx, y + 26);
+            }
           }
-          ctx.fillStyle = "rgba(6,10,18,0.7)";
-          ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(lx - 4, ly - 8, tw + 8, 16, 8);
-          else ctx.rect(lx - 4, ly - 8, tw + 8, 16);
-          ctx.fill();
-          ctx.fillStyle = "#ffb4b4";
-          ctx.fillText(text, lx, ly + 0.5);
         }
         hits.push({ kind: "sharktrack", v: tr, x: now.x, y: now.y, r: 12, box: place?.box || null });
       }
@@ -2683,7 +2724,9 @@ class SeaStateCard extends HTMLElement {
     }
     if (tr.message) parts.push(`<div class="muted" style="margin-top:6px">${esc(tr.message)}</div>`);
     parts.push(`<div class="muted" style="margin-top:6px">Detections of tagged sharks at listening stations, as issued by SharkSmart. Most sharks are not tagged: no line does not mean no sharks.</div>${SHARK_COURTESY.replace('class="by muted"', 'class="muted" style="text-align:right;margin-top:4px"')}`);
-    this._infoShell(`${tr.species || "Tagged shark"} #${tr.id}`, "Tagged shark · SharkSmart", parts.join(""));
+    const key = sharkSpeciesKey(tr.species);
+    const title = key ? SHARK_SPECIES[key].name : tr.species || "Tagged shark";
+    this._infoShell(`${title} on the move`, `Tagged shark #${tr.id} · SharkSmart`, parts.join(""));
   }
 
   _drawSpots(ctx, G, R, zoom, zf, t, sun, hits) {
