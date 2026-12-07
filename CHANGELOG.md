@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0b7 (beta)
+
+- Shark cards read clearer: "detected 3 h ago" and "Merimbula → Evans Head · 926 km · tagged 8 weeks ago", and they keep clear of the buttons at the top
+
 ## 0.2.0b6 (beta)
 
 - Shark journeys: each tagged shark on the globe gets a small card with its species picture, how long ago it was detected, from where to where it swam and how far in how many days, instead of only the tag number

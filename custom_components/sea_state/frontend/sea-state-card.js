@@ -16,7 +16,7 @@ import {
 } from "./sea-state-art.js?v=0.1.0b9";
 import "./sea-state-lightning.js?v=0.1.0b9";
 
-const VERSION = "0.2.0b6";
+const VERSION = "0.2.0b7";
 
 // animated SVG markers, shown as <img> above the globe so their own animations run
 const ICON_BASE = new URL("./icons/", import.meta.url);
@@ -204,6 +204,14 @@ function sharkPic(key) {
     img.src = new URL(`${key}.webp?v=${VERSION}`, SPECIES_BASE).href;
   }
   return img.complete && img.naturalWidth ? img : null;
+}
+
+/** 58 -> "8 weeks", 1473 -> "4 years" */
+function spanText(days) {
+  if (days < 14) return `${days} day${days === 1 ? "" : "s"}`;
+  if (days < 120) return `${Math.round(days / 7)} weeks`;
+  if (days < 730) return `${Math.round(days / 30.4)} months`;
+  return `${Math.round(days / 365.25)} years`;
 }
 
 /** "Main Beach, Merimbula" -> "Merimbula" */
@@ -2649,12 +2657,12 @@ class SeaStateCard extends HTMLElement {
           const pic = sharkPic(key);
           const name = key ? SHARK_SPECIES[key].name : tr.species || "Tagged shark";
           const ms = Date.parse(tr.issued);
-          const line1 = `${name}${Number.isFinite(ms) ? ` · ${ageText(ms)}` : ""}`;
+          const line1 = `${name}${Number.isFinite(ms) ? ` · detected ${ageText(ms)}` : ""}`;
           const from = shortPlace(tr.release_place), to = shortPlace(tr.receiver || tr.place);
           const days = tr.released && Number.isFinite(ms) ? Math.max(1, Math.round((ms - Date.parse(`${tr.released}T00:00:00Z`)) / 86400000)) : null;
           const route = from && to && from !== to ? `${from} → ${to}` : to ? `detected at ${to}` : "";
-          const dist = tr.distance_km != null && tr.distance_km >= 5 ? `${this._dist(tr.distance_km)}${days ? ` in ${days} days` : ""}` : "";
-          const line2 = [route, dist].filter(Boolean).join(" · ");
+          const dist = tr.distance_km != null && tr.distance_km >= 5 ? this._dist(tr.distance_km) : "";
+          const line2 = [route, dist, days ? `tagged ${spanText(days)} ago` : ""].filter(Boolean).join(" · ");
           ctx.textBaseline = "middle";
           ctx.font = "650 11.5px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
           const w1 = ctx.measureText(line1).width;
@@ -2664,6 +2672,7 @@ class SeaStateCard extends HTMLElement {
           const cw = picW + Math.max(w1, w2) + (pic ? 18 : 14), ch = line2 ? 36 : 22;
           for (const dy of [-ch / 2 - 14, 14, -ch * 1.5 - 20, ch / 2 + 20, -ch * 2.5 - 26, ch * 1.5 + 26, -ch * 3.5 - 32, ch * 2.5 + 32]) {
             const box = { x: now.x + 10, y: now.y + dy - ch / 2, w: cw, h: ch };
+            if (box.y < 72 || box.y + box.h > this._h - 4) continue; // keep clear of the buttons on top
             if (!labels.some((o) => box.x < o.x + o.w + 2 && o.x < box.x + box.w + 2 && box.y < o.y + o.h + 2 && o.y < box.y + box.h + 2)) {
               place = { box };
               break;
@@ -2720,7 +2729,7 @@ class SeaStateCard extends HTMLElement {
     parts.push(`<div class="line"><span class="ic">📡</span><span class="tx">Detected ${Number.isFinite(ms) ? esc(ageText(ms)) : ""}${tr.receiver ? ` by the ${esc(tr.receiver)} receiver` : tr.place ? ` at ${esc(tr.place)}` : ""}<div class="muted">${tr.detections > 1 ? `${tr.detections} detections in the last 24 hours` : "1 detection in the last 24 hours"}</div></span></div>`);
     if (tr.distance_km != null && tr.released) {
       const days = Math.max(1, Math.round((ms - Date.parse(`${tr.released}T00:00:00Z`)) / 86400000));
-      parts.push(`<div class="line"><span class="ic">➜</span><span class="tx">At least ${this._dist(tr.distance_km)} in ${days} days<div class="muted">straight line from where it was tagged; the real route is longer and unknown</div></span></div>`);
+      parts.push(`<div class="line"><span class="ic">➜</span><span class="tx">${this._dist(tr.distance_km)} from where it was tagged ${spanText(days)} ago<div class="muted">straight line between the two places; the real route in between is much longer and unknown</div></span></div>`);
     }
     if (tr.message) parts.push(`<div class="muted" style="margin-top:6px">${esc(tr.message)}</div>`);
     parts.push(`<div class="muted" style="margin-top:6px">Detections of tagged sharks at listening stations, as issued by SharkSmart. Most sharks are not tagged: no line does not mean no sharks.</div>${SHARK_COURTESY.replace('class="by muted"', 'class="muted" style="text-align:right;margin-top:4px"')}`);
