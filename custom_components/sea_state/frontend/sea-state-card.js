@@ -142,6 +142,66 @@ const SHARK_COURTESY = `<div class="by muted">Alerts provided by <a href="https:
 // the area of the SharkSmart feed (Australia); spots outside never ask for live alerts
 const SHARK_FEED = { minLat: -45, maxLat: -9, minLon: 110, maxLon: 160 };
 
+// ------------------------------------------------------------------ shark species (original artwork)
+// Original artwork shipped in ./species/, side view with the head to the left. Descriptions are short and factual.
+const SPECIES_BASE = new URL("./species/", import.meta.url);
+const SHARK_SPECIES = {
+  white: {
+    name: "White shark",
+    text: "Grey back with a sharp line to a white belly, pointed conical snout, black eyes. Adults usually 3 to 5 m. Lives in cooler coastal water and hunts seals and large fish.",
+    back: "#5b6b78", belly: "#f1f5f9", snout: "point", line: true,
+  },
+  bull: {
+    name: "Bull shark",
+    text: "Stocky and plain grey with a short, broad, blunt snout and small eyes. Usually 2 to 3.5 m. Likes warm, murky water close to shore, river mouths and estuaries, often after heavy rain.",
+    back: "#6b7580", belly: "#d9dee3", snout: "blunt",
+  },
+  tiger: {
+    name: "Tiger shark",
+    text: "Dark vertical stripes on the back that fade with age, and a broad, square snout. Usually 3 to 4.5 m. Lives in warm water, often near reefs, and comes close to the coast at night.",
+    back: "#6f7a64", belly: "#e7e5d8", snout: "square", stripes: true,
+  },
+  bronze: {
+    name: "Bronze whaler",
+    text: "Bronze to olive grey back, white belly and a rounded snout. Usually 2 to 3 m. Often in groups along the beaches when baitfish such as sardines run.",
+    back: "#8a7656", belly: "#efe9df", snout: "round",
+  },
+  hammer: {
+    name: "Hammerhead",
+    text: "Wide, flat head shaped like a hammer and a tall first dorsal fin. Usually 2 to 4 m. Mostly offshore, often in groups.",
+    back: "#6a7682", belly: "#dfe5ea", snout: "hammer", tall: true,
+  },
+};
+
+function sharkSpeciesKey(name) {
+  const n = String(name || "").toLowerCase();
+  if (n.includes("white")) return "white";
+  if (n.includes("bull")) return "bull";
+  if (n.includes("tiger")) return "tiger";
+  if (n.includes("bronze") || n.includes("whaler")) return "bronze";
+  if (n.includes("hammer")) return "hammer";
+  return null;
+}
+
+/** all species named in a text such as "White, bull and tiger sharks" */
+function sharkSpeciesKeys(text) {
+  const n = String(text || "").toLowerCase();
+  return Object.keys(SHARK_SPECIES).filter((k) => n.includes(k === "bronze" ? "bronze" : k === "hammer" ? "hammer" : k));
+}
+
+/** species picture (original artwork shipped with the card) */
+function sharkImg(key, cls = "") {
+  return `<img class="${cls}" src="${new URL(`${key}.webp?v=${VERSION}`, SPECIES_BASE).href}" alt="${esc(SHARK_SPECIES[key].name)}" title="${esc(SHARK_SPECIES[key].name)}" loading="lazy">`;
+}
+
+/** picture and short description of a species, or "" when the name is unknown */
+function sharkSpeciesHtml(name) {
+  const key = sharkSpeciesKey(name);
+  if (!key) return "";
+  const sp = SHARK_SPECIES[key];
+  return `<div class="spc">${sharkImg(key)}<div><b>${esc(sp.name)}</b><div class="muted">${esc(sp.text)}</div></div></div>`;
+}
+
 /** sun elevation in degrees at a place and time (simple solar position, good to about 1 degree) */
 function sunElevation(lat, lon, ms) {
   const rad = Math.PI / 180;
@@ -431,7 +491,7 @@ const STYLE = `
   .days .s { color: #ffcf3a; letter-spacing: .5px; white-space: nowrap; }
   .days .w { opacity: .7; white-space: nowrap; text-align: right; }
   .sharkbox { margin: 9px 0 4px; padding: 8px 9px; border-radius: 10px; background: rgba(239,68,68,.09); border: 1px solid rgba(239,68,68,.32); display: flex; gap: 9px; align-items: flex-start; }
-  .sharkbox img { width: 34px; height: 34px; flex: 0 0 34px; }
+  .sharkbox > img { width: 34px; height: 34px; flex: 0 0 34px; }
   .sharkbox .t { font-weight: 650; font-size: 12.5px; margin-bottom: 1px; }
   .sharkbox a { color: #6fdcf0; text-decoration: none; font-weight: 600; }
   .sharkbox a:hover { text-decoration: underline; }
@@ -451,6 +511,11 @@ const STYLE = `
   .sharklive .sa.hot { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.42); }
   .sharklive .sa.svc { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); opacity: .85; }
   .sharklive .sh { margin-bottom: 2px; }
+  .spc { display: flex; gap: 8px; align-items: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.08); }
+  .spc img { width: 110px; height: auto; flex: 0 0 110px; }
+  .spc b { font-size: 12px; }
+  .spr { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 2px; }
+  .spr img { width: 78px; height: auto; }
   .sharklive .by { font-size: 10.5px; margin-top: 4px; text-align: right; }
   .sharklive .by a { color: #6fdcf0; text-decoration: none; }
   .legend .shk { width: 14px; height: 14px; margin: -3px 3px -3px 0; vertical-align: middle; }
@@ -1563,6 +1628,7 @@ class SeaStateCard extends HTMLElement {
     const svc = sh.service;
     return `<div class="sharkbox">${icon ? `<img src="${icon}" alt="">` : ""}<div><div class="t">Shark area</div>`
       + `<div>${esc(sh.species)}</div>`
+      + (sharkSpeciesKeys(sh.species).length ? `<div class="spr">${sharkSpeciesKeys(sh.species).map((k) => sharkImg(k)).join("")}</div>` : "")
       + (sh.measures ? `<div class="muted">${esc(sh.measures)}</div>` : "")
       + (svc ? `<div style="margin-top:4px">Live: <a href="${esc(webUrl(svc.url))}" target="_blank" rel="noopener">${esc(svc.name)}</a><div class="muted">${esc(svc.offers)}</div></div>` : "")
       + `<div class="muted" style="margin-top:4px">Background information, not a live warning. Check the local service and the lifeguards before you paddle out.</div></div></div>`;
@@ -1761,7 +1827,7 @@ class SeaStateCard extends HTMLElement {
       const meta = [a.place, dist, a.count > 1 ? `${a.count} alerts` : ""].filter(Boolean).join(" · ");
       const hot = a.kind === "shark";
       return `<div class="sa ${hot ? "hot" : "svc"}"><div class="sh">${hot ? "🦈 " : ""}<b>${esc(a.species || a.type || "Shark alert")}</b><span class="muted"> ${esc(when)}</span></div>`
-        + `<div>${esc(a.message || "")}</div>${a.note ? `<div class="muted">${esc(a.note)}</div>` : ""}<div class="muted">${esc(meta)}</div></div>`;
+        + `<div>${esc(a.message || "")}</div>${a.note ? `<div class="muted">${esc(a.note)}</div>` : ""}<div class="muted">${esc(meta)}</div>${hot ? sharkSpeciesHtml(a.species) : ""}</div>`;
     });
     return `${head}${rows.join("")}<div class="muted">Alerts as issued by SharkSmart${fetched}. Do not rely on this alone, follow the lifeguards and the beach signs.</div>${SHARK_COURTESY}`;
   }
@@ -2789,6 +2855,11 @@ const SPOT_STYLE = `
   .sharklive .sa.hot { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.42); }
   .sharklive .sa.svc { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); opacity: .85; }
   .sharklive .sh { margin-bottom: 2px; }
+  .spc { display: flex; gap: 8px; align-items: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.08); }
+  .spc img { width: 110px; height: auto; flex: 0 0 110px; }
+  .spc b { font-size: 12px; }
+  .spr { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 2px; }
+  .spr img { width: 78px; height: auto; }
   .sharklive .by { font-size: 10.5px; margin-top: 4px; text-align: right; }
   .sharklive .by a { color: #6fdcf0; text-decoration: none; }
   .list { display: flex; flex-direction: column; gap: 4px; }

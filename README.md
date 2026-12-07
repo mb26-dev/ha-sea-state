@@ -287,7 +287,7 @@ Shark bites are rare. The table is background information: always check the loca
 
 ### Live SharkSmart alerts (Australia)
 
-For spots in Australia the details show the live alerts of [SharkSmart](https://www.sharksmart.nsw.gov.au/) within 30 km: shark sightings, detections of tagged sharks at listening stations, and notices such as drones paused or resumed. Each alert is shown exactly as SharkSmart issued it, with its local time. Repeated detections of the same tagged shark at the same beach are grouped into one line with a count.
+For spots in Australia the details show the live alerts of [SharkSmart](https://www.sharksmart.nsw.gov.au/) within 30 km: shark sightings, detections of tagged sharks at listening stations, and notices such as drones paused or resumed. Each alert is shown exactly as SharkSmart issued it, with its local time. Repeated detections of the same tagged shark at the same beach are grouped into one line with a count. When SharkSmart names the species, the alert shows a picture of it with a short description (white, bull, tiger, bronze whaler, hammerhead).
 
 - **No key, no account:** the alerts come through a small relay run by the author with an API key provided by Mobiddiction, the operator of the SharkSmart platform. The relay asks SharkSmart every 15 minutes, so the alerts are at most about 20 minutes old.
 - **Only when needed:** Home Assistant asks the relay only when you open a spot in Australia, and keeps the answer for 5 minutes. Spots elsewhere never contact it. The relay sees the IP address of your Home Assistant, like any website; it does not store it.
@@ -351,7 +351,7 @@ A star on GitHub, a bug report or a screenshot of your dashboard helps just as m
 - Waves, swell, sea surface temperature, sea level, wind, clouds, rain and pressure: [Open-Meteo](https://open-meteo.com) (CC BY 4.0), with the marine models of ECMWF, Météo-France, DWD and NOAA that Open-Meteo combines
 - Tropical cyclones: [GDACS](https://www.gdacs.org), the Global Disaster Alert and Coordination System of the United Nations and the European Commission, with data from JTWC and NOAA
 - Earth imagery: NASA Earth Observatory, [Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/) by Reto Stöckli and [Black Marble 2016](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps)
-- Logo, surfer, shark, storm and cyclone markers and mode icons: original artwork by mb26-dev
+- Logo, surfer, shark, storm and cyclone markers, shark species pictures and mode icons: original artwork by mb26-dev
 - Shark areas link to the official services listed above; their data stays with them
 - Live shark alerts: [SharkSmart](https://www.sharksmart.nsw.gov.au/), provided through the Mobiddiction M4 platform
 - Webcams (optional, with your own key): webcams provided by [windy.com](https://www.windy.com) through the Windy Webcams API
