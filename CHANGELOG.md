@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0b4 (beta)
+
+- Shark journeys: glowing lines, a comet that travels from the tagging place to the latest detection, and labels that stack instead of covering each other when several sharks are close together
+
 ## 0.2.0b3 (beta)
 
 - **Tagged shark journeys on the globe:** every tagged shark detected by a SharkSmart listening station in the last 24 hours gets a pulsing ping at the receiver and a dashed line back to where it was tagged; tap it for species, tag number, release date and place, detections and the distance covered at least

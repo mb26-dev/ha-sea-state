@@ -16,7 +16,7 @@ import {
 } from "./sea-state-art.js?v=0.1.0b9";
 import "./sea-state-lightning.js?v=0.1.0b9";
 
-const VERSION = "0.2.0b3";
+const VERSION = "0.2.0b4";
 
 // animated SVG markers, shown as <img> above the globe so their own animations run
 const ICON_BASE = new URL("./icons/", import.meta.url);
@@ -2543,6 +2543,7 @@ class SeaStateCard extends HTMLElement {
   /** dashed great circle from where a shark was tagged to where it was detected now */
   _drawSharkTracks(ctx, G, R, zoom, t, hits) {
     const showLabels = zoom >= 1.6;
+    const labels = [];
     for (const tr of this._tracks) {
       const sel = this._selected?.kind === "sharktrack" && this._selected.v.id === tr.id;
       const now = this._project(tr.p, G, R);
@@ -2550,6 +2551,21 @@ class SeaStateCard extends HTMLElement {
       ctx.lineCap = "round";
       if (tr.arc.length) {
         const pts = tr.arc.map((q) => this._project(q, G, R));
+        // soft glow under the line
+        ctx.strokeStyle = `rgba(255,90,90,${sel ? 0.28 : 0.16})`;
+        ctx.lineWidth = sel ? 8 : 6;
+        ctx.beginPath();
+        let g = false;
+        for (const q of pts) {
+          if (q.z <= 0.02) {
+            g = false;
+            continue;
+          }
+          if (g) ctx.lineTo(q.x, q.y);
+          else ctx.moveTo(q.x, q.y);
+          g = true;
+        }
+        ctx.stroke();
         ctx.setLineDash([6, 6]);
         ctx.lineDashOffset = -t * 14; // marching towards the latest detection
         ctx.strokeStyle = `rgba(255,120,120,${sel ? 0.95 : 0.7})`;
@@ -2567,6 +2583,21 @@ class SeaStateCard extends HTMLElement {
         }
         ctx.stroke();
         ctx.setLineDash([]);
+        // a comet travels from the tagging place to the latest detection
+        const seed = ((parseInt(tr.id, 10) || 0) * 0.137) % 1;
+        const f = (t * 0.09 + seed) % 1;
+        const n = pts.length - 1;
+        for (let k = 0; k < 6; k++) {
+          const ff = Math.max(0, f - k * 0.018);
+          const i = Math.min(n - 1, Math.floor(ff * n));
+          const a = pts[i], b = pts[i + 1];
+          if (!a || !b || a.z <= 0.02 || b.z <= 0.02) continue;
+          const u = ff * n - i;
+          ctx.fillStyle = `rgba(255,${200 - k * 20},${200 - k * 20},${0.95 - k * 0.15})`;
+          ctx.beginPath();
+          ctx.arc(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, Math.max(0.8, 2.8 - k * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+        }
         const rel = pts[0];
         if (rel.z > 0.02) {
           // where it was tagged: hollow ring
@@ -2592,12 +2623,35 @@ class SeaStateCard extends HTMLElement {
         ctx.strokeStyle = "rgba(255,255,255,0.9)";
         ctx.lineWidth = 1.2;
         ctx.stroke();
+        let place = null;
         if (showLabels || sel) {
           const text = `🦈 ${tr.species || "Shark"} #${tr.id}${tr.distance_km != null ? ` · ${this._dist(tr.distance_km)}` : ""}`;
           ctx.font = "650 11px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
           ctx.textBaseline = "middle";
           const tw = ctx.measureText(text).width;
-          const lx = now.x + 10, ly = now.y - 12;
+          // labels of sharks close together stack instead of covering each other
+          for (const dy of [-12, 8, -30, 26, -48, 44, -66, 62]) {
+            const box = { x: now.x + 6, y: now.y + dy - 9, w: tw + 12, h: 18 };
+            if (!labels.some((o) => box.x < o.x + o.w && o.x < box.x + box.w && box.y < o.y + o.h && o.y < box.y + box.h)) {
+              place = { dy, box };
+              break;
+            }
+          }
+          if (!place && sel) place = { dy: -12, box: null };
+          if (place?.box) labels.push(place.box);
+        }
+        if (place) {
+          const text = `🦈 ${tr.species || "Shark"} #${tr.id}${tr.distance_km != null ? ` · ${this._dist(tr.distance_km)}` : ""}`;
+          const tw = ctx.measureText(text).width;
+          const lx = now.x + 10, ly = now.y + place.dy;
+          if (Math.abs(place.dy) > 14) {
+            ctx.strokeStyle = "rgba(255,180,180,0.5)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(now.x + 3, now.y);
+            ctx.lineTo(lx - 4, ly);
+            ctx.stroke();
+          }
           ctx.fillStyle = "rgba(6,10,18,0.7)";
           ctx.beginPath();
           if (ctx.roundRect) ctx.roundRect(lx - 4, ly - 8, tw + 8, 16, 8);
