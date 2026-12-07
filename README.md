@@ -22,6 +22,9 @@ One integration for two kinds of people: **weather and ocean watchers**, who wan
 
 No API key, no account. Only the optional webcams need a free Windy key.
 
+> [!IMPORTANT]
+> 🦈 **New: live shark alerts from SharkSmart.** For surf spots in Australia, the spot details show the official SharkSmart alerts within 30 km, right next to the surf forecast: shark sightings, tagged sharks detected at listening stations, drones paused or back in the air. Exactly as SharkSmart issued them, with the local time, at most about 20 minutes old. No key, no account, nothing to set up. [How it works](#live-sharksmart-alerts-australia)
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/overview.jpg" alt="Sea State Forecast card in All mode: wave heights, rolling crests, clouds and tropical cyclone AKVAN-26 in the Bay of Bengal" width="100%">
 </p>
