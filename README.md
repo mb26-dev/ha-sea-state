@@ -23,13 +23,17 @@ One integration for two kinds of people: **weather and ocean watchers**, who wan
 No API key, no account. Only the optional webcams need a free Windy key.
 
 > [!IMPORTANT]
-> 🦈 **New: live shark alerts from SharkSmart.** For surf spots in Australia, the spot details show the official SharkSmart alerts within 30 km, right next to the surf forecast: shark sightings, tagged sharks detected at listening stations, drones paused or back in the air. Exactly as SharkSmart issued them, with the local time, at most about 20 minutes old. No key, no account, nothing to set up. [How it works](#live-sharksmart-alerts-australia)
+> 🦈 **New: live shark alerts and tagged shark journeys from SharkSmart.** For surf spots in Australia, the spot details show the official SharkSmart alerts within 30 km, right next to the surf forecast: shark sightings, tagged sharks detected at listening stations, drones paused or back in the air. On the globe, every tagged shark detected in the last 24 hours shows its journey from where it was tagged. Exactly as SharkSmart issued it, at most about 20 minutes old. No key, no account, nothing to set up. [How it works](#live-sharksmart-alerts-australia)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/overview.jpg" alt="Sea State Forecast card in All mode: wave heights, rolling crests, clouds and tropical cyclone AKVAN-26 in the Bay of Bengal" width="100%">
 </p>
 
 ## 📸 Screenshots
+
+**Tagged shark journeys on the globe:** white shark #3745 swam at least 926 km up the coast of New South Wales in 58 days, from where it was tagged at Merimbula to the Evans Head listening station
+
+<img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/shark-journeys.jpg" alt="Globe over eastern Australia with six tagged sharks detected along the New South Wales coast, each with a pulsing ping, a dashed line back to its tagging place and a label with species, tag number and distance; the details panel of white shark #3745 shows its picture, release date and place, detections and at least 926 km in 58 days">
 
 **Live SharkSmart alerts at Australian spots:** shark sightings, tagged shark detections and drone notices, with the local shark species
 
