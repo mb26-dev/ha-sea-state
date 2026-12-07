@@ -16,7 +16,7 @@ import {
 } from "./sea-state-art.js?v=0.1.0b9";
 import "./sea-state-lightning.js?v=0.1.0b9";
 
-const VERSION = "0.2.0b4";
+const VERSION = "0.2.0b5";
 
 // animated SVG markers, shown as <img> above the globe so their own animations run
 const ICON_BASE = new URL("./icons/", import.meta.url);
@@ -1564,10 +1564,11 @@ class SeaStateCard extends HTMLElement {
 
   _hitTest(x, y) {
     let best = null;
-    for (const kind of ["spot", "cyclone", "storm"]) {
+    for (const kind of ["sharktrack", "spot", "cyclone", "storm"]) {
       for (const h of this._hits || []) {
         if (h.kind !== kind) continue;
-        const d = Math.hypot(h.x - x, h.y - y);
+        const inBox = h.box && x >= h.box.x && x <= h.box.x + h.box.w && y >= h.box.y && y <= h.box.y + h.box.h;
+        const d = inBox ? 0 : Math.hypot(h.x - x, h.y - y);
         if (d <= h.r && (!best || d < best.d)) best = { ...h, d };
       }
       if (best) return best;
@@ -2660,7 +2661,7 @@ class SeaStateCard extends HTMLElement {
           ctx.fillStyle = "#ffb4b4";
           ctx.fillText(text, lx, ly + 0.5);
         }
-        hits.push({ kind: "sharktrack", v: tr, x: now.x, y: now.y, r: 14 });
+        hits.push({ kind: "sharktrack", v: tr, x: now.x, y: now.y, r: 12, box: place?.box || null });
       }
       ctx.restore();
     }

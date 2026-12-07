@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0b5 (beta)
+
+- Tapping a shark ping or its label opens the journey details
+
 ## 0.2.0b4 (beta)
 
 - Shark journeys: glowing lines, a comet that travels from the tagging place to the latest detection, and labels that stack instead of covering each other when several sharks are close together
