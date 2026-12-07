@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0b8 (beta)
+
+- Shark alerts: the closing "Please be #SharkSmart" always stays on one line, so the sentence no longer looks cut off after "Please be"
+
 ## 0.2.0b7 (beta)
 
 - Shark cards read clearer: "detected 3 h ago" and "Merimbula → Evans Head · 926 km · tagged 8 weeks ago", and they keep clear of the buttons at the top

@@ -16,7 +16,7 @@ import {
 } from "./sea-state-art.js?v=0.1.0b9";
 import "./sea-state-lightning.js?v=0.1.0b9";
 
-const VERSION = "0.2.0b7";
+const VERSION = "0.2.0b8";
 
 // animated SVG markers, shown as <img> above the globe so their own animations run
 const ICON_BASE = new URL("./icons/", import.meta.url);
@@ -212,6 +212,11 @@ function spanText(days) {
   if (days < 120) return `${Math.round(days / 7)} weeks`;
   if (days < 730) return `${Math.round(days / 30.4)} months`;
   return `${Math.round(days / 365.25)} years`;
+}
+
+/** alert text, escaped; "Please be #SharkSmart" stays on one line so the slogan never looks cut off */
+function alertText(text) {
+  return esc(text).replace(/(\S+) (\S+) (#\w+)/g, "$1&nbsp;$2&nbsp;$3");
 }
 
 /** "Main Beach, Merimbula" -> "Merimbula" */
@@ -1871,7 +1876,7 @@ class SeaStateCard extends HTMLElement {
       const meta = [a.place, dist, a.count > 1 ? `${a.count} alerts` : ""].filter(Boolean).join(" · ");
       const hot = a.kind === "shark";
       return `<div class="sa ${hot ? "hot" : "svc"}"><div class="sh">${hot ? "🦈 " : ""}<b>${esc(a.species || a.type || "Shark alert")}</b><span class="muted"> ${esc(when)}</span></div>`
-        + `<div>${esc(a.message || "")}</div>${a.note ? `<div class="muted">${esc(a.note)}</div>` : ""}<div class="muted">${esc(meta)}</div>${hot ? sharkSpeciesHtml(a.species) : ""}</div>`;
+        + `<div>${alertText(a.message || "")}</div>${a.note ? `<div class="muted">${esc(a.note)}</div>` : ""}<div class="muted">${esc(meta)}</div>${hot ? sharkSpeciesHtml(a.species) : ""}</div>`;
     });
     return `${head}${rows.join("")}<div class="muted">Alerts as issued by SharkSmart${fetched}. Do not rely on this alone, follow the lifeguards and the beach signs.</div>${SHARK_COURTESY}`;
   }
@@ -2731,7 +2736,7 @@ class SeaStateCard extends HTMLElement {
       const days = Math.max(1, Math.round((ms - Date.parse(`${tr.released}T00:00:00Z`)) / 86400000));
       parts.push(`<div class="line"><span class="ic">➜</span><span class="tx">${this._dist(tr.distance_km)} from where it was tagged ${spanText(days)} ago<div class="muted">straight line between the two places; the real route in between is much longer and unknown</div></span></div>`);
     }
-    if (tr.message) parts.push(`<div class="muted" style="margin-top:6px">${esc(tr.message)}</div>`);
+    if (tr.message) parts.push(`<div class="muted" style="margin-top:6px">${alertText(tr.message)}</div>`);
     parts.push(`<div class="muted" style="margin-top:6px">Detections of tagged sharks at listening stations, as issued by SharkSmart. Most sharks are not tagged: no line does not mean no sharks.</div>${SHARK_COURTESY.replace('class="by muted"', 'class="muted" style="text-align:right;margin-top:4px"')}`);
     const key = sharkSpeciesKey(tr.species);
     const title = key ? SHARK_SPECIES[key].name : tr.species || "Tagged shark";
