@@ -31,6 +31,10 @@ No API key, no account. Only the optional webcams need a free Windy key.
 
 ## 📸 Screenshots
 
+**Live SharkSmart alerts at Australian spots:** shark sightings, tagged shark detections and drone notices, with the local shark species
+
+<img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/shark-alerts.jpg" alt="Three spot cards for Snapper Rocks, North Narrabeen and The Pass with shark area species pictures and live SharkSmart alerts: a shark sighted by drone at Kingscliff Beach 11 km away, and drones paused or back in the air at nearby beaches">
+
 | Surf mode with a tropical cyclone | Tap a spot for the full forecast |
 | --- | --- |
 | <img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/surf-cyclone.jpg" alt="Surf mode over the Indian Ocean with surfer markers, Kata Beach rated good and cyclone AKVAN-26 with its forecast track"> | <img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/spot-details.jpg" alt="Spot details for Kata Beach: rating, surf height, swell, wind, water temperature, tides, 48 hour chart and 7 day outlook"> |
