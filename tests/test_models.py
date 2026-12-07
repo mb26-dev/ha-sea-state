@@ -325,6 +325,34 @@ def test_sharks():
     assert sharks.shark_info("uluwatu") is None
 
 
+def test_shark_alerts():
+    feed = {
+        "status": "ok",
+        "fetched_at": "2026-12-07T07:45:11Z",
+        "alerts": [
+            {"id": "1", "type": None, "source": "DS", "species": "White Shark", "message": "tagged White Shark detected",
+             "place": "Evans Head Beach", "issued": "2026-12-07T06:11:15Z", "lat": -29.11, "lon": 153.43},
+            {"id": "2", "type": None, "source": "DS", "species": "White Shark", "message": "tagged White Shark detected",
+             "place": "Evans Head Beach", "issued": "2026-12-07T05:20:05Z", "lat": -29.11, "lon": 153.43},
+            {"id": "3", "type": "SLS drone paused", "source": "Manual", "species": None, "message": "drone paused",
+             "place": "Evans Head Beach", "issued": "2026-12-07T04:00:00Z", "lat": -29.11, "lon": 153.43},
+            {"id": "4", "type": "SLS drone sighting", "source": "Manual", "species": None, "message": "shark seen",
+             "place": "Bondi Beach", "issued": "2026-12-07T03:00:00Z", "lat": -33.89, "lon": 151.27},
+            {"id": "5", "type": "No drumlines", "lat": "bad", "lon": 151.27},
+        ],
+    }
+    near = sharks.alerts_near(feed, -29.11, 153.40)
+    assert near["status"] == "ok" and near["shark_count"] == 2
+    assert [a["id"] for a in near["alerts"]] == ["1", "3"]  # repeats grouped, shark alerts before notices
+    assert near["alerts"][0]["count"] == 2 and near["alerts"][1]["kind"] == "service"
+    bondi = sharks.alerts_near(feed, -33.89, 151.27)
+    assert [a["id"] for a in bondi["alerts"]] == ["4"] and bondi["alerts"][0]["kind"] == "shark"
+    # a stale or missing feed is never reported as "no alerts"
+    assert sharks.alerts_near({"status": "stale", "alerts": []}, -33.89, 151.27)["status"] == "stale"
+    assert sharks.alerts_near(None, -33.89, 151.27)["status"] == "unavailable"
+    assert sharks.in_coverage(-33.89, 151.27) and not sharks.in_coverage(8.04, 98.81)
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for t in tests:

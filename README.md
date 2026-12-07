@@ -61,6 +61,7 @@ No API key, no account. Only the optional webcams need a free Windy key.
 - **Lightning card:** live strikes around home on a radar map with range rings, the storm trend and your places, from the Blitzortung integration
 - **Webcams (optional):** up to three live webcams near a spot, beach cams first, with the last daylight image at night (free Windy key)
 - **Shark areas:** spots where sharks are part of the local ecosystem get a small shark marker, and their details name the species, the local safety measures and the official live service for the area
+- **Live SharkSmart alerts (Australia):** official shark sightings, tagged shark detections and drone and drumline notices within 30 km of a spot, as issued by SharkSmart, with the time they were issued. No key or account needed
 - **Three modes:** Ocean & weather, Surf, or All, plus a **Firing** filter for the spots that work right now
 - **Region buttons:** surf regions (Hawaii, Indonesia, Europe ...) in surf mode, ocean basins (North Atlantic, West Pacific, Andaman Sea ...) in ocean mode, each with its number of firing spots or storms
 - **Forecast button:** play the next 48 hours: waves, wind, clouds, rain and cyclones move on the globe, surfers change with the forecast
@@ -262,7 +263,7 @@ Positions, swell windows and size ranges are approximate and meant for a model b
 
 ### Shark areas
 
-Some of the best breaks in the world are also home to sharks. Sea State Forecast does not have live shark data: sightings, detections and beach closures are published by local services, and the card links to them.
+Some of the best breaks in the world are also home to sharks. Every spot in a shark area links to the official live service for that area.
 
 | Area | Spots | Species | Official live service |
 | --- | --- | --- | --- |
@@ -279,7 +280,18 @@ Some of the best breaks in the world are also home to sharks. Sea State Forecast
 | KwaZulu-Natal | New Pier (Durban) | Bull, tiger and white sharks | [KwaZulu-Natal Sharks Board](https://shark.co.za) |
 | Réunion | Saint-Leu | Bull and tiger sharks | [Centre Sécurité Requin](https://www.info-requin.re) |
 
-Shark bites are rare. This is background information, not a live warning: always check the local service and the lifeguards before you paddle out. Corrections and links for more areas are welcome as issues.
+Shark bites are rare. The table is background information: always check the local service and the lifeguards before you paddle out. Corrections and links for more areas are welcome as issues.
+
+### Live SharkSmart alerts (Australia)
+
+For spots in Australia the details show the live alerts of [SharkSmart](https://www.sharksmart.nsw.gov.au/) within 30 km: shark sightings, detections of tagged sharks at listening stations, and notices such as drones paused or resumed. Each alert is shown exactly as SharkSmart issued it, with its local time. Repeated detections of the same tagged shark at the same beach are grouped into one line with a count.
+
+- **No key, no account:** the alerts come through a small relay run by the author with an API key provided by Mobiddiction, the operator of the SharkSmart platform. The relay asks SharkSmart every 15 minutes, so the alerts are at most about 20 minutes old.
+- **Only when needed:** Home Assistant asks the relay only when you open a spot in Australia, and keeps the answer for 5 minutes. Spots elsewhere never contact it. The relay sees the IP address of your Home Assistant, like any website; it does not store it.
+- **Never a false all clear:** if the relay cannot be reached or its data is older than 2 hours, the card says that live alerts are not available, never that there are none.
+- **Switch it off** in the integration options (*Live SharkSmart alerts*), or hide all shark information on a card with `sharks: false`.
+
+This information must not be the only basis for a safety decision. Follow the lifeguards, the beach flags and the SharkSmart app.
 
 ### Webcams
 
@@ -338,6 +350,7 @@ A star on GitHub, a bug report or a screenshot of your dashboard helps just as m
 - Earth imagery: NASA Earth Observatory, [Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/) by Reto Stöckli and [Black Marble 2016](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps)
 - Logo, surfer, shark, storm and cyclone markers and mode icons: original artwork by mb26-dev
 - Shark areas link to the official services listed above; their data stays with them
+- Live shark alerts: [SharkSmart](https://www.sharksmart.nsw.gov.au/), provided through the Mobiddiction M4 platform
 - Webcams (optional, with your own key): webcams provided by [windy.com](https://www.windy.com) through the Windy Webcams API
 - Lightning strikes: [Blitzortung.org](https://www.blitzortung.org) through the Blitzortung integration for Home Assistant; map tiles of the lightning card: [NASA GIBS](https://earthdata.nasa.gov/gibs) (Blue Marble shaded relief, VIIRS true colour, coastlines)
 - Lightning marker: original artwork by mb26-dev

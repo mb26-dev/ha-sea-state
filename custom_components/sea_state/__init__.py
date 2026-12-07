@@ -23,6 +23,7 @@ from .const import (
     CONF_FIRING,
     CONF_GRID_HOURS,
     CONF_HOME_SPOT,
+    CONF_SHARK_ALERTS,
     CONF_SOURCES,
     CONF_WINDY_KEY,
     DEFAULT_CUSTOM_SPOTS,
@@ -30,17 +31,20 @@ from .const import (
     DEFAULT_FIRING,
     DEFAULT_GRID_HOURS,
     DEFAULT_HOME_SPOT,
+    DEFAULT_SHARK_ALERTS,
     DEFAULT_SOURCES,
     DOMAIN,
     URL_DATA,
     URL_EARTH,
     URL_FRONTEND,
     URL_GRID,
+    URL_SHARK_ALERTS,
     URL_WEBCAMS,
     VERSION,
 )
 from .coordinator import SeaStateCoordinator
 from .data import SeaStateData
+from .shark_alerts import SharkAlertClient
 from .webcams import WebcamClient, WebcamError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -63,6 +67,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.http.register_view(SeaStateGridView())
     hass.http.register_view(SeaStateEarthView())
     hass.http.register_view(SeaStateWebcamsView())
+    hass.http.register_view(SeaStateSharkAlertsView())
     return True
 
 
@@ -80,11 +85,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     key = (options.get(CONF_WINDY_KEY) or "").strip()
     data.webcams_enabled = bool(key)
+    shark_alerts = bool(options.get(CONF_SHARK_ALERTS, DEFAULT_SHARK_ALERTS))
+    data.shark_alerts_enabled = shark_alerts
     await data.async_load()
 
     coordinator = SeaStateCoordinator(hass, entry, data)
     hass.data[DOMAIN]["data"] = data
     hass.data[DOMAIN]["webcams"] = WebcamClient(async_get_clientsession(hass), key) if key else None
+    hass.data[DOMAIN]["shark_alerts"] = SharkAlertClient(async_get_clientsession(hass)) if shark_alerts else None
     hass.data[DOMAIN][entry.entry_id] = coordinator
 
     # start with the cached data, the downloads run in the background so startup is never blocked
@@ -107,6 +115,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if unloaded:
         hass.data[DOMAIN].pop(entry.entry_id, None)
         hass.data[DOMAIN].pop("webcams", None)
+        hass.data[DOMAIN].pop("shark_alerts", None)
         data: SeaStateData | None = hass.data[DOMAIN].pop("data", None)
         if data:
             await data.async_shutdown()
@@ -197,3 +206,25 @@ class SeaStateWebcamsView(HomeAssistantView):
             _LOGGER.debug("Windy webcams for %s failed: %s", spot_id, err.reason)
             return web.json_response({"error": err.reason}, status=502)
         return web.json_response({"webcams": cams}, headers={"Cache-Control": "no-store"})
+
+
+class SeaStateSharkAlertsView(HomeAssistantView):
+    """Live SharkSmart alerts near a spot, through the Sea State relay (no key needed)."""
+
+    url = URL_SHARK_ALERTS
+    name = "api:sea_state:shark_alerts"
+    requires_auth = True
+
+    async def get(self, request: web.Request, spot_id: str) -> web.Response:
+        hass: HomeAssistant = request.app[KEY_HASS]
+        data: SeaStateData | None = hass.data.get(DOMAIN, {}).get("data")
+        client: SharkAlertClient | None = hass.data.get(DOMAIN, {}).get("shark_alerts")
+        if data is None:
+            return web.json_response({"error": "Sea State Forecast is not configured"}, status=404)
+        if client is None:
+            return web.json_response({"error": "disabled"}, status=404)
+        spot = data.spot_by_id.get(spot_id)
+        if spot is None:
+            return web.json_response({"error": "unknown spot"}, status=404)
+        result = await client.async_near(spot["lat"], spot["lon"])
+        return web.json_response(result, headers={"Cache-Control": "no-store"})

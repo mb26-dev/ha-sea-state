@@ -142,6 +142,7 @@ class SeaStateData:
         self.spots: list[dict[str, Any]] = builtin_spots() + custom
         self.spot_by_id = {s["id"]: s for s in self.spots}
         self.webcams_enabled = False
+        self.shark_alerts_enabled = False
         self._store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self.cache_dir = Path(hass.config.path(".storage", CACHE_DIR))
         self._lock = asyncio.Lock()
@@ -534,6 +535,7 @@ class SeaStateData:
             "grid_updated": self.grid_updated,
             "sources": self.source_status(),
             "webcams": self.webcams_enabled,
+            "shark_alerts": self.shark_alerts_enabled,
             "cyclone_radius_km": self.cyclone_radius_km,
             "regions": REGIONS,
             "spots": [_card_spot(s, evals.get(s["id"])) for s in self.spots],

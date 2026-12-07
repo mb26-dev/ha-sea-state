@@ -4,7 +4,7 @@ from __future__ import annotations
 
 DOMAIN = "sea_state"
 NAME = "Sea State Forecast"
-VERSION = "0.1.0"
+VERSION = "0.2.0b1"
 
 CONF_SOURCES = "sources"
 CONF_HOME_SPOT = "home_spot"
@@ -14,6 +14,7 @@ CONF_FIRING = "firing_rating"
 CONF_CYCLONE_RADIUS = "cyclone_radius_km"
 CONF_GRID_HOURS = "grid_hours"
 CONF_WINDY_KEY = "windy_api_key"
+CONF_SHARK_ALERTS = "shark_alerts"
 
 SOURCE_OCEAN = "ocean"
 SOURCE_WEATHER = "weather"
@@ -34,6 +35,7 @@ DEFAULT_CUSTOM_SPOTS = ""
 DEFAULT_FIRING = 3.5
 DEFAULT_CYCLONE_RADIUS = 800
 DEFAULT_GRID_HOURS = "12"
+DEFAULT_SHARK_ALERTS = True
 GRID_HOURS_OPTIONS = ["6", "12", "24"]
 
 # polling
@@ -70,5 +72,6 @@ URL_DATA = "/api/sea_state/data"
 URL_GRID = "/api/sea_state/grid"
 URL_EARTH = "/api/sea_state/earth/{kind}"
 URL_WEBCAMS = "/api/sea_state/webcams/{spot_id}"
+URL_SHARK_ALERTS = "/api/sea_state/shark_alerts/{spot_id}"
 URL_FRONTEND = "/sea_state/frontend"
 CARD_FILE = "sea-state-card.js"

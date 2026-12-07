@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0b1 (beta)
+
+- **Live SharkSmart alerts (Australia):** the details of a spot in Australia (globe card and spot card) show the official SharkSmart alerts within 30 km: shark sightings, tagged shark detections and drone or drumline notices, unchanged and with their local issue time
+- No key needed: the alerts come through the Sea State relay, which polls SharkSmart every 15 minutes with one key; Home Assistant only contacts it when a spot in Australia is opened
+- If the relay is down or its data is older than 2 hours, the card says that live alerts are not available, never that there are none
+- New option *Live SharkSmart alerts* (on by default)
+
 ## 0.1.0
 
 First stable release, everything from the betas in one version.

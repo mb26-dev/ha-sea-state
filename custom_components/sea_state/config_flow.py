@@ -9,6 +9,7 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -28,6 +29,7 @@ from .const import (
     CONF_FIRING,
     CONF_GRID_HOURS,
     CONF_HOME_SPOT,
+    CONF_SHARK_ALERTS,
     CONF_SOURCES,
     CONF_WATCHED,
     CONF_WINDY_KEY,
@@ -36,6 +38,7 @@ from .const import (
     DEFAULT_FIRING,
     DEFAULT_GRID_HOURS,
     DEFAULT_HOME_SPOT,
+    DEFAULT_SHARK_ALERTS,
     DEFAULT_SOURCES,
     DEFAULT_WATCHED,
     DOMAIN,
@@ -97,6 +100,9 @@ def _schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Optional(CONF_WINDY_KEY, default=defaults.get(CONF_WINDY_KEY, "")): TextSelector(
                 TextSelectorConfig(type=TextSelectorType.PASSWORD)
             ),
+            vol.Optional(
+                CONF_SHARK_ALERTS, default=bool(defaults.get(CONF_SHARK_ALERTS, DEFAULT_SHARK_ALERTS))
+            ): BooleanSelector(),
         }
     )
 

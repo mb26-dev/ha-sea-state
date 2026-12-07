@@ -16,7 +16,7 @@ import {
 } from "./sea-state-art.js?v=0.1.0b9";
 import "./sea-state-lightning.js?v=0.1.0b9";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0b1";
 
 // animated SVG markers, shown as <img> above the globe so their own animations run
 const ICON_BASE = new URL("./icons/", import.meta.url);
@@ -137,6 +137,10 @@ function svg(path) {
 }
 
 const CAM_COURTESY = `<div class="by muted">Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a> &mdash; <a href="https://www.windy.com/webcams/add" target="_blank" rel="noopener">add a webcam</a></div>`;
+
+const SHARK_COURTESY = `<div class="by muted">Alerts provided by <a href="https://www.sharksmart.nsw.gov.au/" target="_blank" rel="noopener">SharkSmart</a></div>`;
+// the area of the SharkSmart feed (Australia); spots outside never ask for live alerts
+const SHARK_FEED = { minLat: -45, maxLat: -9, minLon: 110, maxLon: 160 };
 
 /** sun elevation in degrees at a place and time (simple solar position, good to about 1 degree) */
 function sunElevation(lat, lon, ms) {
@@ -441,6 +445,14 @@ const STYLE = `
   .cams a.cam:hover { border-color: #6fdcf0; }
   .cams .by { font-size: 10.5px; margin-top: 4px; text-align: right; }
   .cams .by a { color: #6fdcf0; text-decoration: none; }
+  .sharklive { margin: 9px 0 4px; }
+  .sharklive .st { font-weight: 650; font-size: 12.5px; margin-bottom: 5px; }
+  .sharklive .sa { padding: 6px 8px; border-radius: 8px; margin-bottom: 5px; font-size: 12px; line-height: 1.4; }
+  .sharklive .sa.hot { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.42); }
+  .sharklive .sa.svc { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); opacity: .85; }
+  .sharklive .sh { margin-bottom: 2px; }
+  .sharklive .by { font-size: 10.5px; margin-top: 4px; text-align: right; }
+  .sharklive .by a { color: #6fdcf0; text-decoration: none; }
   .legend .shk { width: 14px; height: 14px; margin: -3px 3px -3px 0; vertical-align: middle; }
   .links { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; }
   .links a { color: #6fdcf0; text-decoration: none; }
@@ -1691,6 +1703,8 @@ class SeaStateCard extends HTMLElement {
       parts.push(`<div class="line"><span class="ic">⏭</span><span class="tx">Next good session ${d.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} local</span></div>`);
     }
     if (s.sharks && this._config.sharks !== false) parts.push(this._sharkHtml(s.sharks));
+    const sharksLive = this._sharksOn(s);
+    if (sharksLive) parts.push(`<div class="sharklive" data-spot="${esc(s.id)}">${this._sharksHtml(s.id)}</div>`);
     const cams = this._camsOn();
     if (cams) parts.push(`<div class="cams" data-spot="${esc(s.id)}">${this._camsHtml(s.id)}</div>`);
     parts.push(this._chartSvg(s));
@@ -1710,7 +1724,66 @@ class SeaStateCard extends HTMLElement {
     ];
     parts.push(`<div class="links">${links.join("")}</div>`);
     this._infoShell(s.name, where, parts.join(""));
+    if (sharksLive) this._loadSharks(s.id);
     if (cams) this._loadCams(s.id);
+  }
+
+  // ------------------------------------------------------------------ live SharkSmart alerts (Australia)
+
+  _sharksOn(s) {
+    return this._config.sharks !== false && !!this._data?.shark_alerts && !!s
+      && s.lat >= SHARK_FEED.minLat && s.lat <= SHARK_FEED.maxLat && s.lon >= SHARK_FEED.minLon && s.lon <= SHARK_FEED.maxLon;
+  }
+
+  /** alerts as issued by SharkSmart: unchanged message, local issue time, never "no alerts" when the feed is down */
+  _sharksHtml(id) {
+    const hit = this._sharkLive?.[id];
+    const head = `<div class="st">Live SharkSmart alerts</div>`;
+    if (!hit) return `${head}<div class="muted">checking...</div>`;
+    if (hit.error === "disabled" || hit.status === "outside") return "";
+    if (hit.error || hit.status !== "ok") {
+      return `${head}<div class="muted">Live alerts are not available right now. Check the SharkSmart app and the lifeguards before you paddle out.</div>${SHARK_COURTESY}`;
+    }
+    const spot = this._spots?.find((x) => x.id === id) || this._findSpot?.(id);
+    const offset = spot?.utc_offset || 0;
+    const fetchedMs = Date.parse(hit.fetched_at);
+    const fetched = Number.isFinite(fetchedMs) ? ` · checked ${ageText(fetchedMs)}` : "";
+    const list = Array.isArray(hit.alerts) ? hit.alerts : [];
+    if (!list.length) {
+      return `${head}<div class="muted">No alerts within ${this._dist(hit.radius_km || 30)} in the last 24 hours${fetched}.</div>${SHARK_COURTESY}`;
+    }
+    const rows = list.map((a) => {
+      const t = Date.parse(a.issued);
+      const when = Number.isFinite(t)
+        ? `${new Date(t + offset * 1000).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} local · ${ageText(t)}`
+        : "";
+      const dist = a.distance_km == null ? "" : a.distance_km < 1 ? `< ${this._dist(1)}` : this._dist(a.distance_km);
+      const meta = [a.place, dist, a.count > 1 ? `${a.count} alerts` : ""].filter(Boolean).join(" · ");
+      const hot = a.kind === "shark";
+      return `<div class="sa ${hot ? "hot" : "svc"}"><div class="sh">${hot ? "🦈 " : ""}<b>${esc(a.species || a.type || "Shark alert")}</b><span class="muted"> ${esc(when)}</span></div>`
+        + `<div>${esc(a.message || "")}</div>${a.note ? `<div class="muted">${esc(a.note)}</div>` : ""}<div class="muted">${esc(meta)}</div></div>`;
+    });
+    return `${head}${rows.join("")}<div class="muted">Alerts as issued by SharkSmart${fetched}. Do not rely on this alone, follow the lifeguards and the beach signs.</div>${SHARK_COURTESY}`;
+  }
+
+  async _loadSharks(id) {
+    this._sharkLive = this._sharkLive || {};
+    const hit = this._sharkLive[id];
+    // the relay refreshes every 15 minutes and the backend caches 5
+    if (hit && Date.now() - hit.t < (hit.error || hit.status !== "ok" ? 60000 : 5 * 60000)) return;
+    if (this._sharkBusy?.[id]) return;
+    this._sharkBusy = { ...(this._sharkBusy || {}), [id]: true };
+    try {
+      const resp = await this._hass.fetchWithAuth(`/api/sea_state/shark_alerts/${encodeURIComponent(id)}`);
+      const body = await resp.json().catch(() => ({}));
+      this._sharkLive[id] = resp.ok ? { t: Date.now(), ...body } : { t: Date.now(), error: body.error || `HTTP ${resp.status}` };
+    } catch (err) {
+      this._sharkLive[id] = { t: Date.now(), error: "unreachable" };
+    } finally {
+      delete this._sharkBusy[id];
+    }
+    const box = this._info.querySelector(`.sharklive[data-spot="${CSS.escape(id)}"]`);
+    if (box) box.innerHTML = this._sharksHtml(id);
   }
 
   // ------------------------------------------------------------------ webcams (Windy, optional)
@@ -2710,6 +2783,14 @@ const SPOT_STYLE = `
   .cams a.cam .cn { padding: 3px 6px 4px; font-size: 11px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cams .by { font-size: 10.5px; margin-top: 4px; text-align: right; }
   .cams .by a { color: #6fdcf0; text-decoration: none; }
+  .sharklive { margin: 9px 0 4px; }
+  .sharklive .st { font-weight: 650; font-size: 12.5px; margin-bottom: 5px; }
+  .sharklive .sa { padding: 6px 8px; border-radius: 8px; margin-bottom: 5px; font-size: 12px; line-height: 1.4; }
+  .sharklive .sa.hot { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.42); }
+  .sharklive .sa.svc { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); opacity: .85; }
+  .sharklive .sh { margin-bottom: 2px; }
+  .sharklive .by { font-size: 10.5px; margin-top: 4px; text-align: right; }
+  .sharklive .by a { color: #6fdcf0; text-decoration: none; }
   .list { display: flex; flex-direction: column; gap: 4px; }
   .row { display: grid; grid-template-columns: 34px minmax(0,1fr) auto auto; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 10px; background: rgba(255,255,255,.04); }
   .row.nav { cursor: pointer; }
@@ -2728,6 +2809,7 @@ class SeaStateSpotCard extends HTMLElement {
     super();
     this._offsetH = 0;
     this._cams = {};
+    this._sharkLive = {};
     this._root = this.attachShadow({ mode: "open" });
     this._root.innerHTML = `<style>${SPOT_STYLE}</style><ha-card><div class="wrap"><div class="msg">Loading Sea State...</div></div></ha-card>`;
     this._wrap = this._root.querySelector(".wrap");
@@ -2829,6 +2911,7 @@ class SeaStateSpotCard extends HTMLElement {
     }
     this._wrap.innerHTML = brand + this._spotHtml(s);
     if (this._config.navigation_path) this._wrap.querySelector(".top").addEventListener("click", () => this._navigate());
+    if (this._show("sharks") && this._sharksOn(s)) this._loadSharks(s.id);
     if (this._show("webcams") && this._camsOn()) this._loadCams(s.id);
   }
 
@@ -2912,12 +2995,13 @@ class SeaStateSpotCard extends HTMLElement {
       const icon = iconUrl("shark", null);
       parts.push(`<div class="note shark">${icon ? `<img src="${icon}" alt="">` : "🦈"}<span>Shark area · ${esc(sh.species)}${sh.service ? ` · <a href="${esc(webUrl(sh.service.url))}" target="_blank" rel="noopener">${esc(sh.service.name)}</a>` : ""}</span></div>`);
     }
+    if (this._show("sharks") && this._sharksOn(s)) parts.push(`<div class="sharklive" data-spot="${esc(s.id)}">${this._sharksHtml(s.id)}</div>`);
     if (this._show("webcams") && this._camsOn()) parts.push(`<div class="cams" data-spot="${esc(s.id)}">${this._camsHtml(s.id)}</div>`);
     return parts.join("");
   }
 }
 
-for (const m of ["_imperial", "_len", "_lenRange", "_speed", "_temp", "_dist", "_compassSvg", "_chartSvg", "_now", "_camsOn", "_camsHtml", "_loadCams"]) {
+for (const m of ["_imperial", "_len", "_lenRange", "_speed", "_temp", "_dist", "_compassSvg", "_chartSvg", "_now", "_camsOn", "_camsHtml", "_loadCams", "_sharksOn", "_sharksHtml", "_loadSharks"]) {
   SeaStateSpotCard.prototype[m] = SeaStateCard.prototype[m];
 }
 

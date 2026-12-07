@@ -12,7 +12,8 @@
           "cyclone_radius_km": "Zyklon-Warnradius",
           "grid_hours": "Aktualisierung globale Wellen und Wetter",
           "custom_spots": "Eigene Spots",
-          "windy_api_key": "Windy-Webcams-API-Schlüssel (optional)"
+          "windy_api_key": "Windy-Webcams-API-Schlüssel (optional)",
+          "shark_alerts": "Live-SharkSmart-Warnungen (Australien)"
         },
         "data_description": {
           "sources": "Globale Wellen und Wetter zeichnen Meer und Stürme auf den Globus. Surf-Spots bewerten 112 bekannte Spots alle 6 Stunden. Tropische Wirbelstürme kommen von GDACS.",
@@ -22,7 +23,8 @@
           "cyclone_radius_km": "Der Sensor 'Tropischer Wirbelsturm in der Nähe' schaltet ein, wenn ein Zyklon oder seine Zugbahn so nah an dein Zuhause kommt.",
           "grid_hours": "Das globale Raster braucht pro Aktualisierung rund 2.300 Open-Meteo-Abrufe (frei sind 10.000 pro Tag). Die Vorhersage reicht 48 Stunden, alle 12 Stunden genügt.",
           "custom_spots": "Ein Spot pro Zeile: Name, Breitengrad, Längengrad, Swell-Richtung (aus, Grad), optional ablandige Windrichtung (aus) und optional min, ideal, max Surfhöhe in m. Beispiel: Mein Riff, 7.81, 98.29, 250, 90, 0.5, 1.2, 2.5",
-          "windy_api_key": "Zeigt in den Spot-Details bis zu 3 Live-Webcams in der Nähe, damit du Wetter und Andrang am Strand siehst. Kostenloser Schlüssel unter api.windy.com/keys. Leer lassen schaltet die Webcams ab."
+          "windy_api_key": "Zeigt in den Spot-Details bis zu 3 Live-Webcams in der Nähe, damit du Wetter und Andrang am Strand siehst. Kostenloser Schlüssel unter api.windy.com/keys. Leer lassen schaltet die Webcams ab.",
+          "shark_alerts": "Zeigt offizielle SharkSmart-Warnungen (Sichtungen, Erkennungen markierter Haie, Drohnen- und Drumline-Hinweise) im Umkreis von 30 km um einen australischen Spot in dessen Details. Sie kommen über den Sea-State-Relay, ein Schlüssel ist nicht nötig. Home Assistant fragt ihn nur an, wenn du einen Spot in Australien öffnest."
         }
       }
     },
@@ -49,7 +51,8 @@
           "cyclone_radius_km": "Zyklon-Warnradius",
           "grid_hours": "Aktualisierung globale Wellen und Wetter",
           "custom_spots": "Eigene Spots",
-          "windy_api_key": "Windy-Webcams-API-Schlüssel (optional)"
+          "windy_api_key": "Windy-Webcams-API-Schlüssel (optional)",
+          "shark_alerts": "Live-SharkSmart-Warnungen (Australien)"
         },
         "data_description": {
           "sources": "Globale Wellen und Wetter zeichnen Meer und Stürme auf den Globus. Surf-Spots bewerten 112 bekannte Spots alle 6 Stunden. Tropische Wirbelstürme kommen von GDACS.",
@@ -59,7 +62,8 @@
           "cyclone_radius_km": "Der Sensor 'Tropischer Wirbelsturm in der Nähe' schaltet ein, wenn ein Zyklon oder seine Zugbahn so nah an dein Zuhause kommt.",
           "grid_hours": "Das globale Raster braucht pro Aktualisierung rund 2.300 Open-Meteo-Abrufe (frei sind 10.000 pro Tag). Die Vorhersage reicht 48 Stunden, alle 12 Stunden genügt.",
           "custom_spots": "Ein Spot pro Zeile: Name, Breitengrad, Längengrad, Swell-Richtung (aus, Grad), optional ablandige Windrichtung (aus) und optional min, ideal, max Surfhöhe in m. Beispiel: Mein Riff, 7.81, 98.29, 250, 90, 0.5, 1.2, 2.5",
-          "windy_api_key": "Zeigt in den Spot-Details bis zu 3 Live-Webcams in der Nähe, damit du Wetter und Andrang am Strand siehst. Kostenloser Schlüssel unter api.windy.com/keys. Leer lassen schaltet die Webcams ab."
+          "windy_api_key": "Zeigt in den Spot-Details bis zu 3 Live-Webcams in der Nähe, damit du Wetter und Andrang am Strand siehst. Kostenloser Schlüssel unter api.windy.com/keys. Leer lassen schaltet die Webcams ab.",
+          "shark_alerts": "Zeigt offizielle SharkSmart-Warnungen (Sichtungen, Erkennungen markierter Haie, Drohnen- und Drumline-Hinweise) im Umkreis von 30 km um einen australischen Spot in dessen Details. Sie kommen über den Sea-State-Relay, ein Schlüssel ist nicht nötig. Home Assistant fragt ihn nur an, wenn du einen Spot in Australien öffnest."
         }
       }
     },

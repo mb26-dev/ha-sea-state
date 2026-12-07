@@ -1,10 +1,10 @@
 """Shark information for surf spots (pure, no Home Assistant imports).
 
-This is background information, not a live warning: which shark species are part
-of the local ecosystem, which safety measures exist, and where the official live
-service for the area is. Live sightings, detections and beach closures are only
-published by those services (apps, websites, social media), so the card links to
-them instead of repeating outdated information.
+Background information: which shark species are part of the local ecosystem, which
+safety measures exist, and where the official live service for the area is.
+
+For Australia the card also shows the live SharkSmart alerts near a spot; the filtering
+of that feed is at the end of this file, the client that fetches it is shark_alerts.py.
 
 Keep the wording calm and factual. Shark bites are rare; the goal is that a surfer
 knows where to check before paddling out.
@@ -12,6 +12,7 @@ knows where to check before paddling out.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 # key: (name, url, what it offers)
@@ -142,3 +143,98 @@ def shark_info(spot_id: str) -> dict[str, Any] | None:
         name, url, offers = SERVICES[service]
         out["service"] = {"key": service, "name": name, "url": url, "offers": offers}
     return out
+
+
+# ---------------------------------------------------------------- live SharkSmart alerts
+# Pure filtering of the Sea State relay feed (see shark_alerts.py for the client).
+
+RADIUS_KM = 30
+MAX_SHARK = 5
+MAX_SERVICE = 2
+# the area the SharkSmart feed covers (Australia); spots outside never contact the relay
+COVERAGE = (-45.0, -9.0, 110.0, 160.0)  # min lat, max lat, min lon, max lon
+# operational notices (drones paused or resumed, no drumlines), shown quieter than shark alerts
+SERVICE_WORDS = ("drone paused", "drone resumed", "no drones", "no drumlines", "drumlines", "drone")
+
+
+def in_coverage(lat: float, lon: float) -> bool:
+    """True when a spot lies in the area of the SharkSmart feed."""
+    return COVERAGE[0] <= lat <= COVERAGE[1] and COVERAGE[2] <= lon <= COVERAGE[3]
+
+
+def _distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = p2 - p1
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 6371.0 * 2 * math.asin(min(1.0, math.sqrt(a)))
+
+
+def alert_kind(alert: dict[str, Any]) -> str:
+    """'shark' for sightings and detections, 'service' for drone and drumline notices."""
+    kind = str(alert.get("type") or "").lower()
+    if alert.get("species") or "sighting" in kind or "shark" in kind or alert.get("source") == "DS":
+        return "shark"
+    if any(word in kind for word in SERVICE_WORDS):
+        return "service"
+    return "shark" if not kind else "service"
+
+
+def _text(value: Any, limit: int) -> str | None:
+    if value is None or value == "":
+        return None
+    return str(value)[:limit]
+
+
+def alerts_near(payload: dict[str, Any] | None, lat: float, lon: float, radius_km: float = RADIUS_KM) -> dict[str, Any]:
+    """Alerts of a relay answer within radius_km of a spot, newest first."""
+    if not isinstance(payload, dict) or payload.get("status") != "ok" or not isinstance(payload.get("alerts"), list):
+        status = payload.get("status") if isinstance(payload, dict) else None
+        return {"status": status if status in ("stale", "unavailable") else "unavailable", "alerts": []}
+    shark: list[dict[str, Any]] = []
+    service: list[dict[str, Any]] = []
+    for raw in payload["alerts"]:
+        if not isinstance(raw, dict):
+            continue
+        try:
+            a_lat, a_lon = float(raw["lat"]), float(raw["lon"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        dist = _distance_km(lat, lon, a_lat, a_lon)
+        if dist > radius_km:
+            continue
+        item = {
+            "id": _text(raw.get("id"), 64),
+            "kind": alert_kind(raw),
+            "type": _text(raw.get("type"), 120),
+            "message": _text(raw.get("message"), 600),
+            "note": _text(raw.get("note"), 200),
+            "species": _text(raw.get("species"), 80),
+            "place": _text(raw.get("place"), 120),
+            "issued": _text(raw.get("issued"), 40),
+            "distance_km": round(dist, 1),
+        }
+        (shark if item["kind"] == "shark" else service).append(item)
+    shark = _newest_per_group(shark)
+    service = _newest_per_group(service)
+    return {
+        "status": "ok",
+        "fetched_at": _text(payload.get("fetched_at"), 40),
+        "radius_km": radius_km,
+        "shark_count": sum(a["count"] for a in shark),
+        "alerts": shark[:MAX_SHARK] + service[:MAX_SERVICE],
+    }
+
+
+def _newest_per_group(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Newest alert per place, kind, type and species; repeats (a tagged shark detected
+    again and again by the same receiver) only raise its count."""
+    items = sorted(items, key=lambda a: a.get("issued") or "", reverse=True)  # ISO times sort as text
+    out: dict[tuple[Any, ...], dict[str, Any]] = {}
+    for item in items:
+        key = (item.get("place"), item["kind"], item.get("type"), item.get("species"))
+        if key in out:
+            out[key]["count"] += 1
+        else:
+            out[key] = {**item, "count": 1}
+    return list(out.values())
