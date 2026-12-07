@@ -24,7 +24,7 @@
           "grid_hours": "The global grid needs about 2,300 Open-Meteo calls per update (free limit 10,000 per day). The forecast covers 48 hours, so every 12 hours is plenty.",
           "custom_spots": "One spot per line: name, latitude, longitude, swell direction (from, degrees), optional offshore wind direction (from) and optional min, ideal, max surf height in m. Example: My Reef, 7.81, 98.29, 250, 90, 0.5, 1.2, 2.5",
           "windy_api_key": "Shows up to 3 live webcams near a spot in its details, so you can see the weather and how busy the beach is. Get a free key at api.windy.com/keys. Leave empty to turn webcams off.",
-          "shark_alerts": "Shows official SharkSmart alerts (sightings, tagged shark detections, drone and drumline notices) within 30 km of an Australian spot in its details. They come through the Sea State relay, so no key is needed. Your Home Assistant only contacts it when you open a spot in Australia."
+          "shark_alerts": "Shows official SharkSmart alerts (sightings, tagged shark detections, drone and drumline notices) within 30 km of an Australian spot in its details. They come through the Sea State relay, so no key is needed. Also draws the journeys of tagged sharks on the globe. Home Assistant only contacts the relay when a spot in Australia is opened or the globe loads its data."
         }
       }
     },
@@ -63,7 +63,7 @@
           "grid_hours": "The global grid needs about 2,300 Open-Meteo calls per update (free limit 10,000 per day). The forecast covers 48 hours, so every 12 hours is plenty.",
           "custom_spots": "One spot per line: name, latitude, longitude, swell direction (from, degrees), optional offshore wind direction (from) and optional min, ideal, max surf height in m. Example: My Reef, 7.81, 98.29, 250, 90, 0.5, 1.2, 2.5",
           "windy_api_key": "Shows up to 3 live webcams near a spot in its details, so you can see the weather and how busy the beach is. Get a free key at api.windy.com/keys. Leave empty to turn webcams off.",
-          "shark_alerts": "Shows official SharkSmart alerts (sightings, tagged shark detections, drone and drumline notices) within 30 km of an Australian spot in its details. They come through the Sea State relay, so no key is needed. Your Home Assistant only contacts it when you open a spot in Australia."
+          "shark_alerts": "Shows official SharkSmart alerts (sightings, tagged shark detections, drone and drumline notices) within 30 km of an Australian spot in its details. They come through the Sea State relay, so no key is needed. Also draws the journeys of tagged sharks on the globe. Home Assistant only contacts the relay when a spot in Australia is opened or the globe loads its data."
         }
       }
     },

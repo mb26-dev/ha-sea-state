@@ -69,6 +69,7 @@ No API key, no account. Only the optional webcams need a free Windy key.
 - **Webcams (optional):** up to three live webcams near a spot, beach cams first, with the last daylight image at night (free Windy key)
 - **Shark areas:** spots where sharks are part of the local ecosystem get a small shark marker, and their details name the species, the local safety measures and the official live service for the area
 - **Live SharkSmart alerts (Australia):** official shark sightings, tagged shark detections and drone and drumline notices within 30 km of a spot, as issued by SharkSmart, with the time they were issued. No key or account needed
+- **Tagged shark journeys:** every tagged shark detected in the last 24 hours appears on the globe with a pulsing ping and a line back to where it was tagged, for example a white shark that swam 900 km up the coast of New South Wales in eight weeks
 - **Three modes:** Ocean & weather, Surf, or All, plus a **Firing** filter for the spots that work right now
 - **Region buttons:** surf regions (Hawaii, Indonesia, Europe ...) in surf mode, ocean basins (North Atlantic, West Pacific, Andaman Sea ...) in ocean mode, each with its number of firing spots or storms
 - **Forecast button:** play the next 48 hours: waves, wind, clouds, rain and cyclones move on the globe, surfers change with the forecast
@@ -173,6 +174,7 @@ rain: true             # rain and lightning
 cyclones: true
 spots: true
 sharks: true           # shark markers and details for spots in shark areas
+shark_tracks: true     # tagged shark journeys from SharkSmart (Australia)
 webcams: true          # webcams near a spot (needs a Windy key in the integration)
 labels: true           # names of firing spots
 regions: true          # region buttons
@@ -294,9 +296,10 @@ Shark bites are rare. The table is background information: always check the loca
 For spots in Australia the details show the live alerts of [SharkSmart](https://www.sharksmart.nsw.gov.au/) within 30 km: shark sightings, detections of tagged sharks at listening stations, and notices such as drones paused or resumed. Each alert is shown exactly as SharkSmart issued it, with its local time. Repeated detections of the same tagged shark at the same beach are grouped into one line with a count. When SharkSmart names the species, the alert shows a picture of it with a short description (white, bull, tiger, bronze whaler, hammerhead).
 
 - **No key, no account:** the alerts come through a small relay run by the author with an API key provided by Mobiddiction, the operator of the SharkSmart platform. The relay asks SharkSmart every 15 minutes, so the alerts are at most about 20 minutes old.
-- **Only when needed:** Home Assistant asks the relay only when you open a spot in Australia, and keeps the answer for 5 minutes. Spots elsewhere never contact it. The relay sees the IP address of your Home Assistant, like any website; it does not store it.
+- **Only when needed:** Home Assistant asks the relay when you open a spot in Australia and, with shark journeys on, when the globe card loads its data (every 5 minutes). It keeps the answer for 5 minutes. The relay sees the IP address of your Home Assistant, like any website; it does not store it.
 - **Never a false all clear:** if the relay cannot be reached or its data is older than 2 hours, the card says that live alerts are not available, never that there are none.
-- **Switch it off** in the integration options (*Live SharkSmart alerts*), or hide all shark information on a card with `sharks: false`.
+- **Tagged shark journeys on the globe:** in Surf and All mode, each tagged shark detected at a listening station in the last 24 hours gets a pulsing red ping at the receiver and a dashed line back to where it was tagged and released. Tap it for the species, the tag number, when and where it was tagged, how often it was detected and the distance it covered at least. The line is the straight path between the two points; the real route is longer and unknown.
+- **Switch it off** in the integration options (*Live SharkSmart alerts*), hide the journeys on a card with `shark_tracks: false`, or hide all shark information with `sharks: false`.
 
 This information must not be the only basis for a safety decision. Follow the lifeguards, the beach flags and the SharkSmart app.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0b3 (beta)
+
+- **Tagged shark journeys on the globe:** every tagged shark detected by a SharkSmart listening station in the last 24 hours gets a pulsing ping at the receiver and a dashed line back to where it was tagged; tap it for species, tag number, release date and place, detections and the distance covered at least
+- New card option `shark_tracks` (on by default)
+
 ## 0.2.0b2 (beta)
 
 - Spot card: the shark area line shows the pictures of the local species too

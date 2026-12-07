@@ -39,6 +39,7 @@ from .const import (
     URL_FRONTEND,
     URL_GRID,
     URL_SHARK_ALERTS,
+    URL_SHARK_TRACKS,
     URL_WEBCAMS,
     VERSION,
 )
@@ -68,6 +69,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.http.register_view(SeaStateEarthView())
     hass.http.register_view(SeaStateWebcamsView())
     hass.http.register_view(SeaStateSharkAlertsView())
+    hass.http.register_view(SeaStateSharkTracksView())
     return True
 
 
@@ -228,3 +230,18 @@ class SeaStateSharkAlertsView(HomeAssistantView):
             return web.json_response({"error": "unknown spot"}, status=404)
         result = await client.async_near(spot["lat"], spot["lon"])
         return web.json_response(result, headers={"Cache-Control": "no-store"})
+
+
+class SeaStateSharkTracksView(HomeAssistantView):
+    """Tagged sharks detected in the last 24 hours (SharkSmart), for the globe."""
+
+    url = URL_SHARK_TRACKS
+    name = "api:sea_state:shark_tracks"
+    requires_auth = True
+
+    async def get(self, request: web.Request) -> web.Response:
+        hass: HomeAssistant = request.app[KEY_HASS]
+        client: SharkAlertClient | None = hass.data.get(DOMAIN, {}).get("shark_alerts")
+        if client is None:
+            return web.json_response({"error": "disabled"}, status=404)
+        return web.json_response(await client.async_tracks(), headers={"Cache-Control": "no-store"})

@@ -18,7 +18,7 @@ from typing import Any
 
 import aiohttp
 
-from .sharks import alerts_near, in_coverage
+from .sharks import alerts_near, in_coverage, tracks_from
 
 RELAY_URL = "https://sea-state-relay.mb26-dev.workers.dev/v1/sharksmart"
 CACHE_SECONDS = 5 * 60
@@ -64,3 +64,7 @@ class SharkAlertClient:
         if not in_coverage(lat, lon):
             return {"status": "outside", "alerts": []}
         return alerts_near(await self._feed(), lat, lon)
+
+    async def async_tracks(self) -> dict[str, Any]:
+        """Tagged sharks detected in the last 24 hours, for the globe."""
+        return tracks_from(await self._feed())

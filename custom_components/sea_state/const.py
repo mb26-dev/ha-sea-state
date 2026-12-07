@@ -4,7 +4,7 @@ from __future__ import annotations
 
 DOMAIN = "sea_state"
 NAME = "Sea State Forecast"
-VERSION = "0.2.0b2"
+VERSION = "0.2.0b3"
 
 CONF_SOURCES = "sources"
 CONF_HOME_SPOT = "home_spot"
@@ -73,5 +73,6 @@ URL_GRID = "/api/sea_state/grid"
 URL_EARTH = "/api/sea_state/earth/{kind}"
 URL_WEBCAMS = "/api/sea_state/webcams/{spot_id}"
 URL_SHARK_ALERTS = "/api/sea_state/shark_alerts/{spot_id}"
+URL_SHARK_TRACKS = "/api/sea_state/shark_tracks"
 URL_FRONTEND = "/sea_state/frontend"
 CARD_FILE = "sea-state-card.js"

@@ -24,7 +24,7 @@
           "grid_hours": "Das globale Raster braucht pro Aktualisierung rund 2.300 Open-Meteo-Abrufe (frei sind 10.000 pro Tag). Die Vorhersage reicht 48 Stunden, alle 12 Stunden genügt.",
           "custom_spots": "Ein Spot pro Zeile: Name, Breitengrad, Längengrad, Swell-Richtung (aus, Grad), optional ablandige Windrichtung (aus) und optional min, ideal, max Surfhöhe in m. Beispiel: Mein Riff, 7.81, 98.29, 250, 90, 0.5, 1.2, 2.5",
           "windy_api_key": "Zeigt in den Spot-Details bis zu 3 Live-Webcams in der Nähe, damit du Wetter und Andrang am Strand siehst. Kostenloser Schlüssel unter api.windy.com/keys. Leer lassen schaltet die Webcams ab.",
-          "shark_alerts": "Zeigt offizielle SharkSmart-Warnungen (Sichtungen, Erkennungen markierter Haie, Drohnen- und Drumline-Hinweise) im Umkreis von 30 km um einen australischen Spot in dessen Details. Sie kommen über den Sea-State-Relay, ein Schlüssel ist nicht nötig. Home Assistant fragt ihn nur an, wenn du einen Spot in Australien öffnest."
+          "shark_alerts": "Zeigt offizielle SharkSmart-Warnungen (Sichtungen, Erkennungen markierter Haie, Drohnen- und Drumline-Hinweise) im Umkreis von 30 km um einen australischen Spot in dessen Details. Sie kommen über den Sea-State-Relay, ein Schlüssel ist nicht nötig. Zeigt außerdem die Wege markierter Haie auf dem Globus. Home Assistant fragt den Relay nur an, wenn ein Spot in Australien geöffnet wird oder der Globus seine Daten lädt."
         }
       }
     },
@@ -63,7 +63,7 @@
           "grid_hours": "Das globale Raster braucht pro Aktualisierung rund 2.300 Open-Meteo-Abrufe (frei sind 10.000 pro Tag). Die Vorhersage reicht 48 Stunden, alle 12 Stunden genügt.",
           "custom_spots": "Ein Spot pro Zeile: Name, Breitengrad, Längengrad, Swell-Richtung (aus, Grad), optional ablandige Windrichtung (aus) und optional min, ideal, max Surfhöhe in m. Beispiel: Mein Riff, 7.81, 98.29, 250, 90, 0.5, 1.2, 2.5",
           "windy_api_key": "Zeigt in den Spot-Details bis zu 3 Live-Webcams in der Nähe, damit du Wetter und Andrang am Strand siehst. Kostenloser Schlüssel unter api.windy.com/keys. Leer lassen schaltet die Webcams ab.",
-          "shark_alerts": "Zeigt offizielle SharkSmart-Warnungen (Sichtungen, Erkennungen markierter Haie, Drohnen- und Drumline-Hinweise) im Umkreis von 30 km um einen australischen Spot in dessen Details. Sie kommen über den Sea-State-Relay, ein Schlüssel ist nicht nötig. Home Assistant fragt ihn nur an, wenn du einen Spot in Australien öffnest."
+          "shark_alerts": "Zeigt offizielle SharkSmart-Warnungen (Sichtungen, Erkennungen markierter Haie, Drohnen- und Drumline-Hinweise) im Umkreis von 30 km um einen australischen Spot in dessen Details. Sie kommen über den Sea-State-Relay, ein Schlüssel ist nicht nötig. Zeigt außerdem die Wege markierter Haie auf dem Globus. Home Assistant fragt den Relay nur an, wenn ein Spot in Australien geöffnet wird oder der Globus seine Daten lädt."
         }
       }
     },

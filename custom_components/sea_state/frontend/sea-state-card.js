@@ -16,7 +16,7 @@ import {
 } from "./sea-state-art.js?v=0.1.0b9";
 import "./sea-state-lightning.js?v=0.1.0b9";
 
-const VERSION = "0.2.0b2";
+const VERSION = "0.2.0b3";
 
 // animated SVG markers, shown as <img> above the globe so their own animations run
 const ICON_BASE = new URL("./icons/", import.meta.url);
@@ -192,6 +192,21 @@ function sharkSpeciesKeys(text) {
 /** species picture (original artwork shipped with the card) */
 function sharkImg(key, cls = "") {
   return `<img class="${cls}" src="${new URL(`${key}.webp?v=${VERSION}`, SPECIES_BASE).href}" alt="${esc(SHARK_SPECIES[key].name)}" title="${esc(SHARK_SPECIES[key].name)}" loading="lazy">`;
+}
+
+/** points along the great circle between two unit vectors */
+function greatCircle(a, b, n) {
+  const d = Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+  const w = Math.acos(d);
+  if (w < 1e-6) return [a, b];
+  const s = Math.sin(w);
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const f = i / n;
+    const ka = Math.sin((1 - f) * w) / s, kb = Math.sin(f * w) / s;
+    out.push([ka * a[0] + kb * b[0], ka * a[1] + kb * b[1], ka * a[2] + kb * b[2]]);
+  }
+  return out;
 }
 
 /** picture and short description of a species, or "" when the name is unknown */
@@ -968,6 +983,7 @@ class SeaStateCard extends HTMLElement {
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
       this._setData(data);
+      this._loadTracks();
       if (data.grid_version && (!this._grid || this._grid.version !== data.grid_version)) await this._loadGrid();
       this._msg.textContent = this._grid?.ocean || this._spots.some((s) => s.now) ? "" : "Sea State is loading the global wave and weather data, this takes a few minutes...";
     } catch (err) {
@@ -1667,6 +1683,7 @@ class SeaStateCard extends HTMLElement {
     if (sel.kind === "spot") this._spotInfo(this._spots.find((s) => s.id === sel.v.id) || sel.v);
     else if (sel.kind === "cyclone") this._cycloneInfo(this._cyclones.find((c) => c.id === sel.v.id) || sel.v);
     else if (sel.kind === "storm") this._stormInfo(sel.v);
+    else if (sel.kind === "sharktrack") this._trackInfo((this._tracks || []).find((x) => x.id === sel.v.id) || sel.v);
     else if (sel.kind === "group") this._groupInfo(sel.v);
     else this._pointInfo(sel.v);
   }
@@ -2119,6 +2136,7 @@ class SeaStateCard extends HTMLElement {
     if (this._config.clouds !== false && this._field?.weather && weatherOn) this._drawClouds(ctx, dt, G, R, zoom, zf, low, sun);
     if (this._showWeather()) this._drawStorms(ctx, G, R, zoom, t, hits);
     if (this._config.cyclones !== false) this._drawCyclones(ctx, G, R, zoom, t, sun, hits);
+    if (this._tracksOn() && this._showSurf() && this._tracks?.length) this._drawSharkTracks(ctx, G, R, zoom, t, hits);
     this._drawSpots(ctx, G, R, zoom, zf, t, sun, hits);
     this._drawHome(ctx, G, R);
     this._hits = hits;
@@ -2493,6 +2511,126 @@ class SeaStateCard extends HTMLElement {
     }
   }
 
+  // ------------------------------------------------------------------ tagged shark journeys (SharkSmart)
+
+  _tracksOn() {
+    return this._config.sharks !== false && this._config.shark_tracks !== false && !!this._data?.shark_alerts;
+  }
+
+  async _loadTracks() {
+    if (!this._tracksOn()) {
+      this._tracks = [];
+      return;
+    }
+    try {
+      const resp = await this._hass.fetchWithAuth("/api/sea_state/shark_tracks");
+      const body = resp.ok ? await resp.json() : {};
+      const list = body.status === "ok" && Array.isArray(body.tracks) ? body.tracks : [];
+      this._tracks = list
+        .filter((x) => Number.isFinite(x.lat) && Number.isFinite(x.lon))
+        .map((x) => {
+          const p = ecef(x.lat, x.lon);
+          const rp = Number.isFinite(x.release_lat) && Number.isFinite(x.release_lon) ? ecef(x.release_lat, x.release_lon) : null;
+          return { ...x, p, rp, arc: rp ? greatCircle(rp, p, 32) : [] };
+        });
+      this._tracksFetched = body.fetched_at || null;
+    } catch (_err) {
+      this._tracks = [];
+    }
+    if (this._selected?.kind === "sharktrack") this._renderInfo();
+  }
+
+  /** dashed great circle from where a shark was tagged to where it was detected now */
+  _drawSharkTracks(ctx, G, R, zoom, t, hits) {
+    const showLabels = zoom >= 1.6;
+    for (const tr of this._tracks) {
+      const sel = this._selected?.kind === "sharktrack" && this._selected.v.id === tr.id;
+      const now = this._project(tr.p, G, R);
+      ctx.save();
+      ctx.lineCap = "round";
+      if (tr.arc.length) {
+        const pts = tr.arc.map((q) => this._project(q, G, R));
+        ctx.setLineDash([6, 6]);
+        ctx.lineDashOffset = -t * 14; // marching towards the latest detection
+        ctx.strokeStyle = `rgba(255,120,120,${sel ? 0.95 : 0.7})`;
+        ctx.lineWidth = sel ? 2.4 : 1.6;
+        ctx.beginPath();
+        let open = false;
+        for (const q of pts) {
+          if (q.z <= 0.02) {
+            open = false;
+            continue;
+          }
+          if (open) ctx.lineTo(q.x, q.y);
+          else ctx.moveTo(q.x, q.y);
+          open = true;
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const rel = pts[0];
+        if (rel.z > 0.02) {
+          // where it was tagged: hollow ring
+          ctx.strokeStyle = "rgba(255,200,200,0.9)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(rel.x, rel.y, sel ? 4.5 : 3.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      if (now.z > 0.03) {
+        // latest detection: pulsing ping like a listening station
+        const ph = (t * 0.8 + (parseInt(tr.id, 10) || 0) * 0.37) % 1;
+        ctx.strokeStyle = `rgba(255,90,90,${(1 - ph) * 0.85})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(now.x, now.y, 4 + ph * 14, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#ff5a5a";
+        ctx.beginPath();
+        ctx.arc(now.x, now.y, sel ? 5 : 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.9)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        if (showLabels || sel) {
+          const text = `🦈 ${tr.species || "Shark"} #${tr.id}${tr.distance_km != null ? ` · ${this._dist(tr.distance_km)}` : ""}`;
+          ctx.font = "650 11px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+          ctx.textBaseline = "middle";
+          const tw = ctx.measureText(text).width;
+          const lx = now.x + 10, ly = now.y - 12;
+          ctx.fillStyle = "rgba(6,10,18,0.7)";
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(lx - 4, ly - 8, tw + 8, 16, 8);
+          else ctx.rect(lx - 4, ly - 8, tw + 8, 16);
+          ctx.fill();
+          ctx.fillStyle = "#ffb4b4";
+          ctx.fillText(text, lx, ly + 0.5);
+        }
+        hits.push({ kind: "sharktrack", v: tr, x: now.x, y: now.y, r: 14 });
+      }
+      ctx.restore();
+    }
+  }
+
+  _trackInfo(tr) {
+    const parts = [];
+    parts.push(sharkSpeciesHtml(tr.species));
+    if (tr.released || tr.release_place) {
+      const d = tr.released ? new Date(`${tr.released}T12:00:00Z`) : null;
+      const when = d && Number.isFinite(d.getTime()) ? d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "";
+      parts.push(`<div class="line"><span class="ic">🏷</span><span class="tx">Tagged and released ${esc(when)}${tr.release_place ? ` at ${esc(tr.release_place)}` : ""}</span></div>`);
+    }
+    const ms = Date.parse(tr.issued);
+    parts.push(`<div class="line"><span class="ic">📡</span><span class="tx">Detected ${Number.isFinite(ms) ? esc(ageText(ms)) : ""}${tr.receiver ? ` by the ${esc(tr.receiver)} receiver` : tr.place ? ` at ${esc(tr.place)}` : ""}<div class="muted">${tr.detections > 1 ? `${tr.detections} detections in the last 24 hours` : "1 detection in the last 24 hours"}</div></span></div>`);
+    if (tr.distance_km != null && tr.released) {
+      const days = Math.max(1, Math.round((ms - Date.parse(`${tr.released}T00:00:00Z`)) / 86400000));
+      parts.push(`<div class="line"><span class="ic">➜</span><span class="tx">At least ${this._dist(tr.distance_km)} in ${days} days<div class="muted">straight line from where it was tagged; the real route is longer and unknown</div></span></div>`);
+    }
+    if (tr.message) parts.push(`<div class="muted" style="margin-top:6px">${esc(tr.message)}</div>`);
+    parts.push(`<div class="muted" style="margin-top:6px">Detections of tagged sharks at listening stations, as issued by SharkSmart. Most sharks are not tagged: no line does not mean no sharks.</div>${SHARK_COURTESY.replace('class="by muted"', 'class="muted" style="text-align:right;margin-top:4px"')}`);
+    this._infoShell(`${tr.species || "Tagged shark"} #${tr.id}`, "Tagged shark · SharkSmart", parts.join(""));
+  }
+
   _drawSpots(ctx, G, R, zoom, zf, t, sun, hits) {
     this._clusters = [];
     if (this._config.spots === false) return;
@@ -2675,6 +2813,7 @@ const EDITOR_SCHEMA = [
       { name: "cyclones", selector: { boolean: {} } },
       { name: "spots", selector: { boolean: {} } },
       { name: "sharks", selector: { boolean: {} } },
+      { name: "shark_tracks", selector: { boolean: {} } },
       { name: "webcams", selector: { boolean: {} } },
       { name: "labels", selector: { boolean: {} } },
       { name: "regions", selector: { boolean: {} } },
@@ -2699,6 +2838,7 @@ const EDITOR_LABELS = {
   cyclones: "Tropical cyclones",
   spots: "Surf spots",
   sharks: "Shark areas",
+  shark_tracks: "Tagged shark journeys (SharkSmart, Australia)",
   webcams: "Webcams (needs a Windy key in the integration)",
   labels: "Spot names",
   regions: "Region buttons",

@@ -238,3 +238,55 @@ def _newest_per_group(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         else:
             out[key] = {**item, "count": 1}
     return list(out.values())
+
+
+def tracks_from(payload: dict[str, Any] | None) -> dict[str, Any]:
+    """Tagged sharks detected in the feed: release point to latest detection, one per tag."""
+    if not isinstance(payload, dict) or payload.get("status") != "ok" or not isinstance(payload.get("alerts"), list):
+        status = payload.get("status") if isinstance(payload, dict) else None
+        return {"status": status if status in ("stale", "unavailable") else "unavailable", "tracks": []}
+    tags: dict[str, dict[str, Any]] = {}
+    for raw in payload["alerts"]:
+        if not isinstance(raw, dict) or not isinstance(raw.get("tag"), dict):
+            continue
+        tag = raw["tag"]
+        tag_id = _text(tag.get("id"), 12)
+        try:
+            lat, lon = float(raw["lat"]), float(raw["lon"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not tag_id:
+            continue
+        issued = _text(raw.get("issued"), 40) or ""
+        item = tags.get(tag_id)
+        if item is None:
+            item = tags[tag_id] = {
+                "id": tag_id,
+                "species": _text(raw.get("species") or tag.get("species"), 80),
+                "released": _text(tag.get("released"), 10),
+                "release_place": _text(tag.get("release_place"), 120),
+                "release_lat": None,
+                "release_lon": None,
+                "detections": 0,
+                "issued": "",
+            }
+            try:
+                item["release_lat"] = float(tag["release_lat"])
+                item["release_lon"] = float(tag["release_lon"])
+            except (KeyError, TypeError, ValueError):
+                pass
+        item["detections"] += 1
+        if issued >= item["issued"]:  # ISO times sort as text
+            item.update(
+                issued=issued,
+                lat=round(lat, 5),
+                lon=round(lon, 5),
+                place=_text(raw.get("place"), 120),
+                receiver=_text(tag.get("receiver"), 120),
+                message=_text(raw.get("message"), 600),
+            )
+    tracks = sorted(tags.values(), key=lambda t: t["issued"], reverse=True)
+    for t in tracks:
+        if t["release_lat"] is not None:
+            t["distance_km"] = round(_distance_km(t["release_lat"], t["release_lon"], t["lat"], t["lon"]))
+    return {"status": "ok", "fetched_at": _text(payload.get("fetched_at"), 40), "tracks": tracks}

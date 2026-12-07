@@ -353,6 +353,24 @@ def test_shark_alerts():
     assert sharks.in_coverage(-33.89, 151.27) and not sharks.in_coverage(8.04, 98.81)
 
 
+def test_shark_tracks():
+    tag = {"id": "3745", "species": "White Shark", "receiver": "Main Beach, Evans Head", "released": "2026-10-10",
+           "release_place": "Main Beach, Merimbula", "release_lat": -36.89, "release_lon": 149.92}
+    feed = {"status": "ok", "fetched_at": "2026-12-07T07:45:11Z", "alerts": [
+        {"id": "1", "species": "White Shark", "message": "later", "place": "Evans Head Beach",
+         "issued": "2026-12-07T06:11:15Z", "lat": -29.11, "lon": 153.43, "tag": tag},
+        {"id": "2", "species": "White Shark", "message": "earlier", "place": "Evans Head Beach",
+         "issued": "2026-12-07T05:20:05Z", "lat": -29.11, "lon": 153.43, "tag": tag},
+        {"id": "3", "message": "drone paused", "issued": "2026-12-07T05:00:00Z", "lat": -33.9, "lon": 151.2, "tag": None},
+    ]}
+    out = sharks.tracks_from(feed)
+    assert out["status"] == "ok" and len(out["tracks"]) == 1
+    tr = out["tracks"][0]
+    assert tr["id"] == "3745" and tr["detections"] == 2 and tr["message"] == "later"
+    assert 850 < tr["distance_km"] < 950 and tr["released"] == "2026-10-10"
+    assert sharks.tracks_from({"status": "stale"})["status"] == "stale"
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for t in tests:
