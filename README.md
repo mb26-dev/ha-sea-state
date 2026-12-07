@@ -31,9 +31,9 @@ No API key, no account. Only the optional webcams need a free Windy key.
 
 ## 📸 Screenshots
 
-**Tagged shark journeys on the globe:** white shark #3745 swam at least 926 km up the coast of New South Wales in 58 days, from where it was tagged at Merimbula to the Evans Head listening station
+**Tagged shark journeys on the globe:** every tagged shark detected in the last 24 hours, with its species and journey. This white shark was tagged at Merimbula eight weeks ago and is now 926 km further north at Evans Head
 
-<img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/shark-journeys.jpg" alt="Globe over eastern Australia with six tagged sharks detected along the New South Wales coast, each with a pulsing ping, a dashed line back to its tagging place and a label with species, tag number and distance; the details panel of white shark #3745 shows its picture, release date and place, detections and at least 926 km in 58 days">
+<img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/shark-journeys.jpg" alt="Globe over eastern Australia with six tagged sharks detected along the New South Wales coast, each with a pulsing ping, a dashed line back to its tagging place and a small card with the species picture, when it was detected, from where to where it swam, the distance and when it was tagged; the details panel of the white shark shows its description, release date and place, detections and 926 km from where it was tagged 8 weeks ago">
 
 **Live SharkSmart alerts at Australian spots:** shark sightings, tagged shark detections and drone notices, with the local shark species
 
@@ -302,7 +302,7 @@ For spots in Australia the details show the live alerts of [SharkSmart](https://
 - **No key, no account:** the alerts come through a small relay run by the author with an API key provided by Mobiddiction, the operator of the SharkSmart platform. The relay asks SharkSmart every 15 minutes, so the alerts are at most about 20 minutes old.
 - **Only when needed:** Home Assistant asks the relay when you open a spot in Australia and, with shark journeys on, when the globe card loads its data (every 5 minutes). It keeps the answer for 5 minutes. The relay sees the IP address of your Home Assistant, like any website; it does not store it.
 - **Never a false all clear:** if the relay cannot be reached or its data is older than 2 hours, the card says that live alerts are not available, never that there are none.
-- **Tagged shark journeys on the globe:** in Surf and All mode, each tagged shark detected at a listening station in the last 24 hours gets a pulsing red ping at the receiver and a dashed line back to where it was tagged and released. Tap it for the species, the tag number, when and where it was tagged, how often it was detected and the distance it covered at least. The line is the straight path between the two points; the real route is longer and unknown.
+- **Tagged shark journeys on the globe:** in Surf and All mode, each tagged shark detected at a listening station in the last 24 hours gets a pulsing red ping at the receiver and a dashed line back to where it was tagged and released. Each shark gets a small card with its species picture, when it was detected, from where to where it swam, the distance and when it was tagged; tap it for the species description and all details. The line is the straight path between the two points; the real route is longer and unknown.
 - **Switch it off** in the integration options (*Live SharkSmart alerts*), hide the journeys on a card with `shark_tracks: false`, or hide all shark information with `sharks: false`.
 
 This information must not be the only basis for a safety decision. Follow the lifeguards, the beach flags and the SharkSmart app.
