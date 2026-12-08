@@ -1,9 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/custom_components/sea_state/brand/dark_logo@2x.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/custom_components/sea_state/brand/logo@2x.png">
-    <img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/custom_components/sea_state/brand/dark_logo@2x.png" alt="Sea State Forecast" width="440">
-  </picture>
+  <img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/custom_components/sea_state/brand/logo@2x.png" alt="Sea State Forecast" width="440">
 </p>
 
 <p align="center">
