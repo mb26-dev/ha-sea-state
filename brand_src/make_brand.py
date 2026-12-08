@@ -215,8 +215,8 @@ def from_source(path: Path) -> None:
         square.resize((size, size), Image.LANCZOS).save(OUT / name, optimize=True)
     for suffix, height in (("", 128), ("@2x", 256)):
         banner = src.resize((round(w * height / h), height), Image.LANCZOS)
-        for base in ("logo", "dark_logo"):
-            banner.save(OUT / f"{base}{suffix}.png", optimize=True)
+        # no dark_logo: hassfest rejects a dark logo identical to the light one
+        banner.save(OUT / f"logo{suffix}.png", optimize=True)
 
 
 sources = sorted(p for p in SOURCE_DIR.glob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg")) if SOURCE_DIR.is_dir() else []
@@ -227,7 +227,6 @@ else:
         emblem(size).save(OUT / name, optimize=True)
     for suffix, height in (("", 128), ("@2x", 256)):
         banner = logo(height)
-        for base in ("logo", "dark_logo"):
-            banner.save(OUT / f"{base}{suffix}.png", optimize=True)
+        banner.save(OUT / f"logo{suffix}.png", optimize=True)
 
 print("brand images written to", OUT)
