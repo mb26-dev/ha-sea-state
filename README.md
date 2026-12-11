@@ -120,6 +120,14 @@ The integration is translated into English and German.
 
 The cards are installed and registered with the integration, no extra dashboard resource is needed.
 
+<details>
+<summary>Not showing up in HACS yet? Add it as a custom repository</summary>
+
+1. HACS → ⋮ → **Custom repositories** → add `https://github.com/mb26-dev/ha-sea-state`, type **Integration**.
+2. Install **Sea State Forecast** and restart Home Assistant.
+
+</details>
+
 ### Manual
 
 Copy `custom_components/sea_state` into your `config/custom_components/` folder and restart Home Assistant.
