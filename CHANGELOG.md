@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0
+
+First stable release with live shark data (everything from the 0.2.0 betas):
+
+- **Live SharkSmart alerts (Australia):** spot details on the globe card and the spot card show the official SharkSmart alerts within 30 km (shark sightings, tagged shark detections, drone and drumline notices), unchanged and with their local issue time
+- No key needed: the alerts come through the Sea State relay, which polls SharkSmart every 15 minutes; Home Assistant only contacts it when a spot in Australia is opened
+- Never a false all clear: if the relay is down or its data is older than 2 hours, the card says live alerts are not available
+- **Tagged shark journeys on the globe:** every tagged shark detected in the last 24 hours gets a ping at the receiver, a glowing line back to where it was tagged and a small card with its species picture, when it was detected, from where to where it swam and how long ago it was tagged; tap it for the details
+- **Shark species pictures** with a short description: white, bull, tiger, bronze whaler and hammerhead
+- New option *Live SharkSmart alerts* and card option `shark_tracks` (both on by default)
+- Brand images: removed the dark logos that were identical to the light ones
+
 ## 0.2.0b8 (beta)
 
 - Shark alerts: the closing "Please be #SharkSmart" always stays on one line, so the sentence no longer looks cut off after "Please be"
