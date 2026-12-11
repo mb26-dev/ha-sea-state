@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
+  <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg" alt="HACS Default"></a>
   <a href="https://github.com/mb26-dev/ha-sea-state/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/.github/badge-release.svg" alt="Release v0.1.0"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2025.1%2B-blue" alt="Home Assistant">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT"></a>
@@ -119,14 +119,6 @@ The integration is translated into English and German.
    [![Open your Home Assistant instance and start setting up Sea State Forecast.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sea_state)
 
 The cards are installed and registered with the integration, no extra dashboard resource is needed.
-
-<details>
-<summary>Not showing up in HACS yet? Add it as a custom repository</summary>
-
-1. HACS → ⋮ → **Custom repositories** → add `https://github.com/mb26-dev/ha-sea-state`, type **Integration**.
-2. Install **Sea State Forecast** and restart Home Assistant.
-
-</details>
 
 ### Manual
 
