@@ -207,6 +207,12 @@ class SeaStateData:
             self.weather_packed = cache.get("weather")
             self.spot_raw = cache.get("spots") or {}
             self.cyclones = cache.get("cyclones") or []
+        missing = [s["id"] for s in self.spots if s["id"] not in self.spot_raw]
+        if missing and "spots" in self.feed_state:
+            # new custom spots would otherwise wait up to SPOT_MINUTES for their first data
+            _LOGGER.debug("Sea State Forecast: no data yet for %s, fetching the spots now", missing)
+            self.feed_state["spots"]["last_ok"] = 0
+            self.feed_state["spots"]["retry_after"] = 0
         cached_schemas = (cache or {}).get("schemas") or {}
         for feed, schema in SCHEMAS.items():
             if cached_schemas.get(feed) != schema and feed in self.feed_state:

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Custom spots get their forecast right after you add them. Until now new spots waited for the next regular spot update, which can be up to 6 hours away (#1)
+
 ## 0.2.0
 
 First stable release with live shark data (everything from the 0.2.0 betas):

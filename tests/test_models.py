@@ -51,6 +51,16 @@ def test_custom_spots():
     assert good[0]["offshore_from"] == 90 and good[1]["offshore_from"] == 0
     assert good[0]["size_ideal"] == 1.2
     assert bad == ["broken line"]
+    kauai = (
+        "Kealia Beach, 22.098, -159.302, 80, 100, 0.1, 1.2, 2.5\n"
+        "Hanalei Bay, 22.207, -159.499, 0, 100, 0.1, 1.2, 2.5\n"
+        "Poipu, 21.873, -159.455, 180, 100, 0.1, 1.2, 2.5\n"
+        "Polihale, 22.084, -159.761, 270, 100, 0.1, 1.2, 2.5"
+    )
+    good, bad = spots.parse_custom_spots(kauai)
+    assert not bad and [s["id"] for s in good] == [
+        "custom_kealia_beach", "custom_hanalei_bay", "custom_poipu", "custom_polihale"
+    ]
 
 
 def test_direction_and_wind():
