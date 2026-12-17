@@ -25,6 +25,8 @@ VARS = ("CRW_SSTANOMALY", "CRW_BAA")
 # NOAA computes the bleaching alert everywhere, but warm water reefs only grow in the
 # tropics; outside this belt (kelp coasts like California) the alert means nothing
 CORAL_LAT = 32.0
+# bump when the packed grid changes, so a cached grid is fetched again after an update
+PACK_FORMAT = 2
 
 # Bleaching Alert Area levels (CRW BAA)
 BAA_LABELS = {
@@ -95,6 +97,7 @@ def parse_warming(payload: dict[str, Any]) -> dict[str, Any] | None:
             b = _num(r[ib])
             baa[i * nlon + j] = int(b) if b is not None and 0 <= b <= 7 else None
     return {
+        "format": PACK_FORMAT,
         "time": str(rows[0][it]),
         "nlat": nlat,
         "nlon": nlon,

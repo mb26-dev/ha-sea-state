@@ -75,7 +75,7 @@ from .grid import (
 from .sharks import shark_info
 from .spots import REGIONS, builtin_spots, parse_custom_spots
 from .surf import evaluate_spot, nearest_spot
-from .warming import ERDDAP_SOURCES, parse_warming, warming_at, warming_url
+from .warming import ERDDAP_SOURCES, PACK_FORMAT, parse_warming, warming_at, warming_url
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -217,6 +217,9 @@ class SeaStateData:
             self.spot_raw = cache.get("spots") or {}
             self.cyclones = cache.get("cyclones") or []
             self.warming_packed = cache.get("warming")
+            if self.warming_packed and self.warming_packed.get("format") != PACK_FORMAT and "warming" in self.feed_state:
+                self.feed_state["warming"]["last_ok"] = 0
+                self.feed_state["warming"]["retry_after"] = 0
         missing = [s["id"] for s in self.spots if s["id"] not in self.spot_raw]
         if missing and "spots" in self.feed_state:
             # new custom spots would otherwise wait up to SPOT_MINUTES for their first data
