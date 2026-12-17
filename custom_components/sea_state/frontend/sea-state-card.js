@@ -2207,8 +2207,9 @@ class SeaStateCard extends HTMLElement {
     const amount = this._waveAmount();
     const fine = f && f.fine;
     const wf = this._field?.warming;
-    if (this._mode === "warming" && wf) {
-      const layer = { field: wf.fine.data, mask: wf.fineMask.data, nlat: wf.fine.nlat, nlon: wf.fine.nlon, lat0: wf.lat0, lon0: wf.lon0, step: wf.fine.step, amount: 0.8, lut: ANOM_LUT, vmin: ANOM_MIN, vmax: ANOM_MAX };
+    if (this._mode === "warming") {
+      // no wave colours under the warming legend: plain earth until the NOAA grid is there
+      const layer = wf ? { field: wf.fine.data, mask: wf.fineMask.data, nlat: wf.fine.nlat, nlon: wf.fine.nlon, lat0: wf.lat0, lon0: wf.lon0, step: wf.fine.step, amount: 0.8, lut: ANOM_LUT, vmin: ANOM_MIN, vmax: ANOM_MAX } : null;
       renderEarth(this._cEarth, this._earth, this._frame(), this._sun || sunDirection(this._now()), W, H, R, layer, this._allDay());
       return;
     }
