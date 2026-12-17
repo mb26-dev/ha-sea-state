@@ -22,6 +22,9 @@ STRIDE = 40  # 40 x 0.05 = 2 degrees
 LAT_N, LAT_S = 89.975, -89.975
 LON_W, LON_E = -179.975, 179.975
 VARS = ("CRW_SSTANOMALY", "CRW_BAA")
+# NOAA computes the bleaching alert everywhere, but warm water reefs only grow in the
+# tropics; outside this belt (kelp coasts like California) the alert means nothing
+CORAL_LAT = 32.0
 
 # Bleaching Alert Area levels (CRW BAA)
 BAA_LABELS = {
@@ -88,7 +91,7 @@ def parse_warming(payload: dict[str, Any]) -> dict[str, Any] | None:
         if a is None or abs(a) > 15:
             continue
         anom[i * nlon + j] = int(round(a * 10))
-        if ib is not None:
+        if ib is not None and abs(float(r[ilat])) <= CORAL_LAT:
             b = _num(r[ib])
             baa[i * nlon + j] = int(b) if b is not None and 0 <= b <= 7 else None
     return {

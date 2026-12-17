@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0b3
+
+- Coral bleaching alerts only in the tropics, where warm water reefs grow. NOAA computes the alert everywhere, so kelp coasts like California showed a bleaching alert that means nothing there
+
 ## 0.3.0b2
 
 - Ocean warming loads from the PacIOOS mirror of NOAA Coral Reef Watch (University of Hawaii), which answers in a few seconds from everywhere; NOAA CoastWatch is the fallback. The first server could not be reached from Asia

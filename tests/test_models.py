@@ -442,7 +442,7 @@ def test_warming():
     assert packed["anom"][0] == 10  # south row first: 85.975, -179.975 -> 0.975 + 0.0025
     assert packed["anom"][3] is None
     hit = warming.warming_at(packed, 89.9, -174.0)  # land cell, nearest sea cell next to it
-    assert hit and hit["anom_c"] == 5.4 and hit["baa"] == 2
+    assert hit and hit["anom_c"] == 5.4 and hit["baa"] is None  # no coral alert outside the tropics
     assert warming.warming_at(packed, 10.0, 0.0) is None
     assert warming.warming_label(2.4) == "Marine heatwave" and warming.warming_label(0.3) == "Near normal"
     try:
