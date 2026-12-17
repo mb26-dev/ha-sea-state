@@ -266,8 +266,15 @@ export function renderEarth(canvas, earth, G, sunE, width, height, R, waves, all
     canvas.height = height;
   }
   const ctx = canvas.getContext("2d");
-  const img = ctx.createImageData(width, height);
+  // one pixel buffer per canvas, reused every frame: a new 4-5 MB buffer per frame made
+  // the garbage collector stop the page now and then while the globe was dragged
+  let img = canvas._seaImg;
+  if (!img || img.width !== width || img.height !== height) {
+    img = ctx.createImageData(width, height);
+    canvas._seaImg = img;
+  }
   const d = img.data;
+  d.fill(0);
   const E = G.east, N = G.north, V = G.view;
   const cx = width / 2, cy = height / 2;
   const invR = 1 / R;

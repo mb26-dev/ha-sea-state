@@ -3,7 +3,7 @@
  * https://github.com/mb26-dev/ha-sea-state
  */
 
-import { DEG, ecef, viewFrame, sunDirection, loadEarth, renderEarth, upsampleGrid, waveColor, WAVE_STOPS, ANOM_LUT, ANOM_MIN, ANOM_MAX, ANOM_STOPS_LIST, anomColor } from "./sea-state-earth.js?v=0.3.0b3";
+import { DEG, ecef, viewFrame, sunDirection, loadEarth, renderEarth, upsampleGrid, waveColor, WAVE_STOPS, ANOM_LUT, ANOM_MIN, ANOM_MAX, ANOM_STOPS_LIST, anomColor } from "./sea-state-earth.js?v=0.3.0b4";
 import {
   CONDITION_COLORS,
   CONDITION_LABELS,
@@ -16,7 +16,7 @@ import {
 } from "./sea-state-art.js?v=0.1.0b9";
 import "./sea-state-lightning.js?v=0.1.0b9";
 
-const VERSION = "0.3.0b3";
+const VERSION = "0.3.0b4";
 
 // animated SVG markers, shown as <img> above the globe so their own animations run
 const ICON_BASE = new URL("./icons/", import.meta.url);
@@ -1528,7 +1528,7 @@ class SeaStateCard extends HTMLElement {
     this._markInput();
     this._vel = { lat: 0, lon: 0 };
     if (this._pointers.size === 1) {
-      this._drag = { x: pos.x, y: pos.y, t: performance.now(), moved: 0 };
+      this._drag = { x: pos.x, y: pos.y, t: performance.now(), moved: 0, samples: [] };
       this._cFx.classList.add("dragging");
     } else if (this._pointers.size === 2) {
       const [a, b] = [...this._pointers.values()];
@@ -1556,17 +1556,34 @@ class SeaStateCard extends HTMLElement {
     this._drag.moved += Math.abs(dx) + Math.abs(dy);
     if (this._drag.moved >= 7) this._setRegion(null);
     const R = this._R();
-    const now = performance.now();
-    const dt = Math.max(1, now - (this._drag.lt || now - 16)) / 1000;
-    this._drag.lt = now;
+    // the time the input happened, not when the busy page got to it: events that queue up
+    // during a long frame arrive together and gave a huge speed, the globe then spun away
+    const now = e.timeStamp || performance.now();
+    this._drag.lt = performance.now();
     const dLon = (-dx / R / Math.max(0.3, Math.cos(this._view.lat * DEG))) / DEG;
     const dLat = dy / R / DEG;
     this._view.lon += dLon;
     this._view.lat = clamp(this._view.lat + dLat, -85, 85);
-    this._vel = { lat: dLat / dt, lon: dLon / dt };
+    const smp = this._drag.samples;
+    smp.push({ t: now, lat: dLat, lon: dLon });
+    while (smp.length && now - smp[0].t > 100) smp.shift();
+    this._vel = this._dragVelocity(smp, now);
     this._earthDirty = true;
     this._markInput();
     this._loop();
+  }
+
+  /** speed of the last 100 ms of dragging, in degrees per second, capped by the zoom */
+  _dragVelocity(smp, now) {
+    if (!smp.length) return { lat: 0, lon: 0 };
+    let lat = 0, lon = 0;
+    for (const s of smp) {
+      lat += s.lat;
+      lon += s.lon;
+    }
+    const span = Math.max(40, now - smp[0].t + 16) / 1000;
+    const max = 220 / Math.max(1, this._view.zoom);
+    return { lat: clamp(lat / span, -max, max), lon: clamp(lon / span, -max, max) };
   }
 
   _onUp(e, cancel) {

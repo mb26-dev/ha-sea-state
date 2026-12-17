@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0b4
+
+- Turning the globe no longer stalls now and then: the picture buffer of the globe is reused instead of a new one every frame, which kept the browser's memory cleanup busy
+- No more wild spinning after letting go: the swing speed is measured over the last tenth of a second with the real input times and capped, so input that piled up during a slow frame cannot fling the globe any more
+
 ## 0.3.0b3
 
 - Coral bleaching alerts only in the tropics, where warm water reefs grow. NOAA computes the alert everywhere, so kelp coasts like California showed a bleaching alert that means nothing there
