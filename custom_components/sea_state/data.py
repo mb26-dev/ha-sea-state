@@ -14,6 +14,7 @@ import time
 from typing import Any
 
 import aiohttp
+from yarl import URL
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
@@ -46,6 +47,7 @@ from .const import (
     STORAGE_KEY,
     STORAGE_VERSION,
     VERSION,
+    WARMING_MINUTES,
 )
 from .cyclones import GDACS_EVENTS_URL, closest_approach, parse_events, parse_track
 from .grid import (
@@ -73,11 +75,14 @@ from .grid import (
 from .sharks import shark_info
 from .spots import REGIONS, builtin_spots, parse_custom_spots
 from .surf import evaluate_spot, nearest_spot
+from .warming import parse_warming, warming_at, warming_url
 
 _LOGGER = logging.getLogger(__name__)
 
 USER_AGENT = f"HomeAssistant-SeaState/{VERSION} (+https://github.com/mb26-dev/ha-sea-state)"
 HTTP_TIMEOUT = aiohttp.ClientTimeout(total=90)
+# the ERDDAP server is slow, the warming grid is fetched only twice a day
+WARMING_TIMEOUT = aiohttp.ClientTimeout(total=180)
 IMAGE_TIMEOUT = aiohttp.ClientTimeout(total=180)
 MONTH_NAMES = [
     "january", "february", "march", "april", "may", "june",
@@ -92,6 +97,7 @@ FEEDS = {
     "weather": SOURCE_WEATHER,
     "spots": SOURCE_SPOTS,
     "cyclones": SOURCE_CYCLONES,
+    "warming": "warming",
 }
 
 
@@ -143,10 +149,13 @@ class SeaStateData:
         self.spot_by_id = {s["id"]: s for s in self.spots}
         self.webcams_enabled = False
         self.shark_alerts_enabled = False
+        self.warming_enabled = False
+        self.warming_packed: dict[str, Any] | None = None
         self._store: Store = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self.cache_dir = Path(hass.config.path(".storage", CACHE_DIR))
         self._lock = asyncio.Lock()
         self._grid_task: asyncio.Task | None = None
+        self._warming_task: asyncio.Task | None = None
         self.on_change: Callable[[], None] | None = None
 
         self.feed_state: dict[str, dict[str, Any]] = {}
@@ -207,6 +216,7 @@ class SeaStateData:
             self.weather_packed = cache.get("weather")
             self.spot_raw = cache.get("spots") or {}
             self.cyclones = cache.get("cyclones") or []
+            self.warming_packed = cache.get("warming")
         missing = [s["id"] for s in self.spots if s["id"] not in self.spot_raw]
         if missing and "spots" in self.feed_state:
             # new custom spots would otherwise wait up to SPOT_MINUTES for their first data
@@ -257,6 +267,7 @@ class SeaStateData:
             "weather": self.weather_packed,
             "spots": self.spot_raw,
             "cyclones": self.cyclones,
+            "warming": self.warming_packed,
             "schemas": SCHEMAS,
         }
         await self.hass.async_add_executor_job(self._write_cache, blob)
@@ -264,6 +275,8 @@ class SeaStateData:
     # ------------------------------------------------------------------ feeds
 
     def _enabled(self, feed: str) -> bool:
+        if feed == "warming":
+            return self.warming_enabled
         return FEEDS[feed] in self.sources
 
     def _interval_min(self, feed: str) -> float:
@@ -271,6 +284,8 @@ class SeaStateData:
             return self.grid_hours * 60
         if feed == "spots":
             return SPOT_MINUTES
+        if feed == "warming":
+            return WARMING_MINUTES
         return CYCLONE_MINUTES
 
     def _due(self, feed: str, now: float) -> bool:
@@ -303,11 +318,13 @@ class SeaStateData:
         log = _LOGGER.warning if fails >= 3 or rate_limited else _LOGGER.info
         log("Sea State Forecast feed %s failed (%s in a row), next attempt in %s minutes: %s", feed, fails, minutes, err)
 
-    async def _get(self, url: str, binary: bool = False) -> Any:
+    async def _get(
+        self, url: str, binary: bool = False, timeout: aiohttp.ClientTimeout = HTTP_TIMEOUT, raw_url: bool = False
+    ) -> Any:
         session = async_get_clientsession(self.hass)
         try:
             async with session.get(
-                url, timeout=HTTP_TIMEOUT, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
+                URL(url, encoded=True) if raw_url else url, timeout=timeout, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
             ) as resp:
                 if resp.status == 429:
                     raise FeedError("rate limited by the server (HTTP 429)", rate_limited=True)
@@ -318,8 +335,8 @@ class SeaStateData:
         except (aiohttp.ClientError, asyncio.TimeoutError) as err:
             raise FeedError(str(err) or err.__class__.__name__) from err
 
-    async def _get_json(self, url: str) -> Any:
-        text = await self._get(url)
+    async def _get_json(self, url: str, timeout: aiohttp.ClientTimeout = HTTP_TIMEOUT, raw_url: bool = False) -> Any:
+        text = await self._get(url, timeout=timeout, raw_url=raw_url)
         try:
             return await self.hass.async_add_executor_job(json.loads, text)
         except ValueError as err:
@@ -353,6 +370,7 @@ class SeaStateData:
                 await self._async_save()
             await self.async_rebuild()
         self._maybe_start_grid(force)
+        self._maybe_start_warming(force)
 
     # ------------------------------------------------------------------ spots
 
@@ -372,6 +390,49 @@ class SeaStateData:
             for i, spot in enumerate(group):
                 raw[spot["id"]] = {"m": _slim(marine[i]), "w": _slim(weather[i]) if weather else None}
         self.spot_raw = raw
+
+    # ------------------------------------------------------------------ warming
+
+    def _maybe_start_warming(self, force: bool) -> None:
+        if self._warming_task and not self._warming_task.done():
+            return
+        if not self._enabled("warming") or not (force or self._due("warming", time.time())):
+            return
+        self._warming_task = self.hass.async_create_background_task(self._run_warming(), f"{DOMAIN}_warming")
+
+    async def _run_warming(self) -> None:
+        start = time.time()
+        try:
+            await self._refresh_warming()
+            self._ok("warming", start)
+            ok = True
+        except FeedError as err:
+            self._fail("warming", start, err)
+            ok = False
+        except (ValueError, TypeError, KeyError, IndexError) as err:
+            self._fail("warming", start, f"unexpected content: {err}")
+            ok = False
+        async with self._lock:
+            if ok:
+                self.grid_version += 1
+            await self._async_save()
+            await self.async_rebuild()
+        if self.on_change:
+            self.on_change()
+
+    async def _refresh_warming(self) -> None:
+        try:
+            data = await self._get_json(warming_url(), timeout=WARMING_TIMEOUT, raw_url=True)
+        except FeedError as err:
+            if "HTTP 4" not in str(err):
+                raise
+            # latitude axis the other way round on this server
+            data = await self._get_json(warming_url(north_first=False), timeout=WARMING_TIMEOUT, raw_url=True)
+        packed = await self.hass.async_add_executor_job(parse_warming, data)
+        if not packed:
+            raise FeedError("no ocean warming data in the answer")
+        self.warming_packed = packed
+        _LOGGER.info("Sea State Forecast: ocean warming updated (%s)", packed["time"])
 
     # ------------------------------------------------------------------ cyclones
 
@@ -472,8 +533,9 @@ class SeaStateData:
         _LOGGER.info("Sea State Forecast: global weather updated (%s points)", len(values))
 
     async def async_shutdown(self) -> None:
-        if self._grid_task and not self._grid_task.done():
-            self._grid_task.cancel()
+        for task in (self._grid_task, self._warming_task):
+            if task and not task.done():
+                task.cancel()
 
     # ------------------------------------------------------------------ repairs
 
@@ -544,7 +606,8 @@ class SeaStateData:
             "shark_alerts": self.shark_alerts_enabled,
             "cyclone_radius_km": self.cyclone_radius_km,
             "regions": REGIONS,
-            "spots": [_card_spot(s, evals.get(s["id"])) for s in self.spots],
+            "spots": [_card_spot(s, evals.get(s["id"]), self._spot_warming(s)) for s in self.spots],
+            "warming": self.warming_enabled,
             "cyclones": cyclones,
             "storms": storms,
         }
@@ -555,11 +618,17 @@ class SeaStateData:
             "version": self.grid_version,
             "updated": self.grid_updated,
             "ocean": self.ocean_packed if SOURCE_OCEAN in self.sources else None,
+            "warming": self.warming_packed if self.warming_enabled else None,
             "weather": self.weather_packed if SOURCE_WEATHER in self.sources else None,
         }
         graw = json.dumps(grid, separators=(",", ":")).encode()
         self.grid_json = graw
         self.grid_gzip = gzip.compress(graw, 6)
+
+    def _spot_warming(self, spot: dict[str, Any]) -> dict[str, Any] | None:
+        if not self.warming_enabled:
+            return None
+        return warming_at(self.warming_packed, spot["lat"], spot["lon"])
 
     def source_status(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -680,7 +749,7 @@ def _slim(item: dict[str, Any] | None) -> dict[str, Any] | None:
     }
 
 
-def _card_spot(spot: dict[str, Any], ev: dict[str, Any] | None) -> dict[str, Any]:
+def _card_spot(spot: dict[str, Any], ev: dict[str, Any] | None, warm: dict[str, Any] | None = None) -> dict[str, Any]:
     out = {
         "id": spot["id"],
         "name": spot["name"],
@@ -697,6 +766,9 @@ def _card_spot(spot: dict[str, Any], ev: dict[str, Any] | None) -> dict[str, Any
         "custom": spot.get("custom", False),
         "sharks": shark_info(spot["id"]),
     }
+    if warm:
+        out["sst_anom"] = warm["anom_c"]
+        out["bleaching"] = warm["baa"]
     if ev:
         out.update({
             "now": ev["now"],

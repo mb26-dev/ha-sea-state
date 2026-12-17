@@ -161,6 +161,39 @@ export const WAVE_LUT = (() => {
 })();
 export const WAVE_STOPS = STOPS;
 
+// sea surface temperature anomaly (degrees C), blue colder, red warmer than normal
+const ANOM_STOPS = [
+  [-4, [40, 70, 160]],
+  [-2, [70, 130, 205]],
+  [-0.5, [150, 195, 225]],
+  [0, [205, 218, 222]],
+  [0.5, [240, 214, 160]],
+  [1.5, [245, 160, 80]],
+  [2.5, [226, 88, 58]],
+  [4, [160, 30, 60]],
+];
+export const ANOM_MIN = -4;
+export const ANOM_MAX = 4;
+export const ANOM_LUT = (() => {
+  const lut = new Uint8Array(LUT_N * 3);
+  for (let i = 0; i < LUT_N; i++) {
+    const v = ANOM_MIN + (i / (LUT_N - 1)) * (ANOM_MAX - ANOM_MIN);
+    let k = 0;
+    while (k < ANOM_STOPS.length - 2 && v > ANOM_STOPS[k + 1][0]) k++;
+    const [a, ca] = ANOM_STOPS[k];
+    const [b, cb] = ANOM_STOPS[k + 1];
+    const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+    for (let c = 0; c < 3; c++) lut[i * 3 + c] = Math.round(ca[c] + (cb[c] - ca[c]) * t);
+  }
+  return lut;
+})();
+export const ANOM_STOPS_LIST = ANOM_STOPS;
+
+export function anomColor(c) {
+  const i = Math.max(0, Math.min(LUT_N - 1, Math.round(((c - ANOM_MIN) / (ANOM_MAX - ANOM_MIN)) * (LUT_N - 1))));
+  return [ANOM_LUT[i * 3], ANOM_LUT[i * 3 + 1], ANOM_LUT[i * 3 + 2]];
+}
+
 export function waveColor(m) {
   const i = Math.max(0, Math.min(LUT_N - 1, Math.round((m / LUT_MAX) * (LUT_N - 1))));
   return [WAVE_LUT[i * 3], WAVE_LUT[i * 3 + 1], WAVE_LUT[i * 3 + 2]];
@@ -252,7 +285,10 @@ export function renderEarth(canvas, earth, G, sunE, width, height, R, waves, all
   const wm = wv ? wv.mask || null : null;
   const wnl = wv ? wv.nlat : 0, wnn = wv ? wv.nlon : 0;
   const wlat0 = wv ? wv.lat0 : 0, wlon0 = wv ? wv.lon0 : 0, wstep = wv ? wv.step : 1;
-  const lutScale = (LUT_N - 1) / LUT_MAX;
+  // other layers (ocean warming) bring their own colour table and value range
+  const lut = wv && wv.lut ? wv.lut : WAVE_LUT;
+  const vmin = wv && wv.lut ? wv.vmin : 0;
+  const lutScale = (LUT_N - 1) / (wv && wv.lut ? wv.vmax - wv.vmin : LUT_MAX);
   // texels larger than screen pixels: bilinear filtering avoids blocky coasts
   const bilinear = has && R * 2 * Math.PI > w * 1.15;
   const j0 = Math.max(0, Math.floor(cy - R));
@@ -365,14 +401,14 @@ export function renderEarth(canvas, earth, G, sunE, width, height, R, waves, all
         if (sea > 0.02) {
           const hv = wf[ia] * w00 + wf[ib] * w10 + wf[ic] * w01 + wf[ie] * w11;
           if (hv === hv) {
-            let li = Math.round(hv * lutScale);
+            let li = Math.round((hv - vmin) * lutScale);
             if (li < 0) li = 0;
             if (li > LUT_N - 1) li = LUT_N - 1;
             const shade = (0.55 + 0.45 * light) * (0.32 + 0.68 * dayF);
             const al = amount * sea;
-            Rc = Rc * (1 - al) + WAVE_LUT[li * 3] * shade * al;
-            Gc = Gc * (1 - al) + WAVE_LUT[li * 3 + 1] * shade * al;
-            Bc = Bc * (1 - al) + WAVE_LUT[li * 3 + 2] * shade * al;
+            Rc = Rc * (1 - al) + lut[li * 3] * shade * al;
+            Gc = Gc * (1 - al) + lut[li * 3 + 1] * shade * al;
+            Bc = Bc * (1 - al) + lut[li * 3 + 2] * shade * al;
           }
         }
       }

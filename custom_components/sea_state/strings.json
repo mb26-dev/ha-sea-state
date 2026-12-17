@@ -13,7 +13,8 @@
           "grid_hours": "Global waves and weather update",
           "custom_spots": "Custom spots",
           "windy_api_key": "Windy webcams API key (optional)",
-          "shark_alerts": "Live SharkSmart alerts (Australia)"
+          "shark_alerts": "Live SharkSmart alerts (Australia)",
+          "ocean_warming": "Ocean warming (NOAA Coral Reef Watch)"
         },
         "data_description": {
           "sources": "Global waves and weather draw the sea and the storms on the globe. Surf spots rate 112 famous breaks every 6 hours. Tropical cyclones come from GDACS.",
@@ -24,7 +25,8 @@
           "grid_hours": "The global grid needs about 2,300 Open-Meteo calls per update (free limit 10,000 per day). The forecast covers 48 hours, so every 12 hours is plenty.",
           "custom_spots": "One spot per line: name, latitude, longitude, swell direction (from, degrees), optional offshore wind direction (from) and optional min, ideal, max surf height in m. Example: My Reef, 7.81, 98.29, 250, 90, 0.5, 1.2, 2.5",
           "windy_api_key": "Shows up to 3 live webcams near a spot in its details, so you can see the weather and how busy the beach is. Get a free key at api.windy.com/keys. Leave empty to turn webcams off.",
-          "shark_alerts": "Shows official SharkSmart alerts (sightings, tagged shark detections, drone and drumline notices) within 30 km of an Australian spot in its details. They come through the Sea State relay, so no key is needed. Also draws the journeys of tagged sharks on the globe. Home Assistant only contacts the relay when a spot in Australia is opened or the globe loads its data."
+          "shark_alerts": "Shows official SharkSmart alerts (sightings, tagged shark detections, drone and drumline notices) within 30 km of an Australian spot in its details. They come through the Sea State relay, so no key is needed. Also draws the journeys of tagged sharks on the globe. Home Assistant only contacts the relay when a spot in Australia is opened or the globe loads its data.",
+          "ocean_warming": "Adds the Ocean warming mode to the globe: how much warmer or colder the sea is than normal for this time of year, and coral bleaching alerts. The spot details show the difference too. Downloaded from NOAA twice a day, no key needed."
         }
       }
     },
@@ -52,7 +54,8 @@
           "grid_hours": "Global waves and weather update",
           "custom_spots": "Custom spots",
           "windy_api_key": "Windy webcams API key (optional)",
-          "shark_alerts": "Live SharkSmart alerts (Australia)"
+          "shark_alerts": "Live SharkSmart alerts (Australia)",
+          "ocean_warming": "Ocean warming (NOAA Coral Reef Watch)"
         },
         "data_description": {
           "sources": "Global waves and weather draw the sea and the storms on the globe. Surf spots rate 112 famous breaks every 6 hours. Tropical cyclones come from GDACS.",
@@ -63,7 +66,8 @@
           "grid_hours": "The global grid needs about 2,300 Open-Meteo calls per update (free limit 10,000 per day). The forecast covers 48 hours, so every 12 hours is plenty.",
           "custom_spots": "One spot per line: name, latitude, longitude, swell direction (from, degrees), optional offshore wind direction (from) and optional min, ideal, max surf height in m. Example: My Reef, 7.81, 98.29, 250, 90, 0.5, 1.2, 2.5",
           "windy_api_key": "Shows up to 3 live webcams near a spot in its details, so you can see the weather and how busy the beach is. Get a free key at api.windy.com/keys. Leave empty to turn webcams off.",
-          "shark_alerts": "Shows official SharkSmart alerts (sightings, tagged shark detections, drone and drumline notices) within 30 km of an Australian spot in its details. They come through the Sea State relay, so no key is needed. Also draws the journeys of tagged sharks on the globe. Home Assistant only contacts the relay when a spot in Australia is opened or the globe loads its data."
+          "shark_alerts": "Shows official SharkSmart alerts (sightings, tagged shark detections, drone and drumline notices) within 30 km of an Australian spot in its details. They come through the Sea State relay, so no key is needed. Also draws the journeys of tagged sharks on the globe. Home Assistant only contacts the relay when a spot in Australia is opened or the globe loads its data.",
+          "ocean_warming": "Adds the Ocean warming mode to the globe: how much warmer or colder the sea is than normal for this time of year, and coral bleaching alerts. The spot details show the difference too. Downloaded from NOAA twice a day, no key needed."
         }
       }
     },

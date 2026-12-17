@@ -24,6 +24,7 @@ from .const import (
     CONF_GRID_HOURS,
     CONF_HOME_SPOT,
     CONF_SHARK_ALERTS,
+    CONF_WARMING,
     CONF_SOURCES,
     CONF_WINDY_KEY,
     DEFAULT_CUSTOM_SPOTS,
@@ -32,6 +33,7 @@ from .const import (
     DEFAULT_GRID_HOURS,
     DEFAULT_HOME_SPOT,
     DEFAULT_SHARK_ALERTS,
+    DEFAULT_WARMING,
     DEFAULT_SOURCES,
     DOMAIN,
     URL_DATA,
@@ -89,6 +91,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     data.webcams_enabled = bool(key)
     shark_alerts = bool(options.get(CONF_SHARK_ALERTS, DEFAULT_SHARK_ALERTS))
     data.shark_alerts_enabled = shark_alerts
+    data.warming_enabled = bool(options.get(CONF_WARMING, DEFAULT_WARMING))
     await data.async_load()
 
     coordinator = SeaStateCoordinator(hass, entry, data)

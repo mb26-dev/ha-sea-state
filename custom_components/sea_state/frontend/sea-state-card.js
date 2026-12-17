@@ -3,7 +3,7 @@
  * https://github.com/mb26-dev/ha-sea-state
  */
 
-import { DEG, ecef, viewFrame, sunDirection, loadEarth, renderEarth, upsampleGrid, waveColor, WAVE_STOPS } from "./sea-state-earth.js?v=0.1.0b9";
+import { DEG, ecef, viewFrame, sunDirection, loadEarth, renderEarth, upsampleGrid, waveColor, WAVE_STOPS, ANOM_LUT, ANOM_MIN, ANOM_MAX, ANOM_STOPS_LIST, anomColor } from "./sea-state-earth.js?v=0.3.0b1";
 import {
   CONDITION_COLORS,
   CONDITION_LABELS,
@@ -16,7 +16,7 @@ import {
 } from "./sea-state-art.js?v=0.1.0b9";
 import "./sea-state-lightning.js?v=0.1.0b9";
 
-const VERSION = "0.2.1";
+const VERSION = "0.3.0b1";
 
 // animated SVG markers, shown as <img> above the globe so their own animations run
 const ICON_BASE = new URL("./icons/", import.meta.url);
@@ -68,8 +68,19 @@ function iconUrl(kind, ring) {
 const MODES = [
   ["ocean", "Ocean & weather", "icon-ocean-weather.svg"],
   ["surf", "Surf", "icon-surf.svg"],
+  ["warming", "Ocean warming", null],
   ["all", "All", null],
 ];
+// coral bleaching alert levels from NOAA Coral Reef Watch
+const BAA_NAMES = ["No stress", "Bleaching watch", "Bleaching warning", "Bleaching alert 1", "Bleaching alert 2", "Bleaching alert 3", "Bleaching alert 4", "Bleaching alert 5"];
+function warmingWords(c) {
+  if (c == null) return "";
+  if (c >= 2) return "Marine heatwave";
+  if (c >= 1) return "Warmer than normal";
+  if (c <= -2) return "Much colder than normal";
+  if (c <= -1) return "Colder than normal";
+  return "Near normal for the season";
+}
 // surf regions: key -> [lat, lon, zoom]
 const SURF_VIEWS = {
   hawaii: [20.9, -157.4, 7.0],
@@ -668,6 +679,12 @@ class SeaStateCard extends HTMLElement {
     if (c == null || !Number.isFinite(c)) return "–";
     return this._imperial() ? `${Math.round(c * 1.8 + 32)} °F` : `${c.toFixed(1)} °C`;
   }
+  /** a temperature difference, signed */
+  _anom(c) {
+    const v = this._imperial() ? c * 1.8 : c;
+    return `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v).toFixed(1)} ${this._imperial() ? "°F" : "°C"}`;
+  }
+
 
   _dist(km) {
     if (km == null) return "";
@@ -1163,6 +1180,26 @@ class SeaStateCard extends HTMLElement {
       }
       out.weather = { nlat: wx.nlat, nlon: wx.nlon, lat0: wx.lat0, lon0: wx.lon0, step: wx.step, ws, cc, pr, ps, ux, uy };
     }
+    const wm = g.warming;
+    if (wm && wm.anom && wm.nlat && wm.nlon) {
+      const n = wm.nlat * wm.nlon;
+      const a = new Float32Array(n), mask = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const v = wm.anom[i];
+        if (v == null) a[i] = NaN;
+        else {
+          a[i] = v / 10;
+          mask[i] = 1;
+        }
+      }
+      const filled = fillLand(a, wm.nlat, wm.nlon, 4);
+      out.warming = {
+        nlat: wm.nlat, nlon: wm.nlon, lat0: wm.lat0, lon0: wm.lon0, step: wm.step, time: wm.time,
+        a: filled, mask, baa: wm.baa || [],
+        fine: upsampleGrid(filled, wm.nlat, wm.nlon, wm.step, 3, ANOM_MIN - 2, ANOM_MAX + 2),
+        fineMask: upsampleGrid(mask, wm.nlat, wm.nlon, wm.step, 3, 0, 1),
+      };
+    }
     this._field = out;
     this._fieldAt = t;
     this._earthDirty = true;
@@ -1211,6 +1248,18 @@ class SeaStateCard extends HTMLElement {
       ps: this._sample(f, f.ps, lat, lon),
     };
   }
+  _warmAt(lat, lon) {
+    const f = this._field?.warming;
+    if (!f) return null;
+    const a = this._sample(f, f.a, lat, lon);
+    if (!(a === a)) return null;
+    const sea = this._sample(f, f.mask, lat, lon);
+    const i = clamp(Math.round((lat - f.lat0) / f.step), 0, f.nlat - 1);
+    const j = Math.round((((lon - f.lon0) % 360) + 360) % 360 / f.step) % f.nlon;
+    const baa = f.baa[i * f.nlon + j];
+    return { a, sea, baa: baa == null ? null : baa };
+  }
+
 
   /** whether a point is sea, from the NASA imagery (finer than the grid) when available */
   _isSea(lat, lon) {
@@ -1251,7 +1300,7 @@ class SeaStateCard extends HTMLElement {
   _renderChips() {
     if (!this._modesEl) return;
     const firing = this._spots.filter((s) => s.now && s.now.rating >= this._firingThreshold()).length;
-    const chips = MODES.map(([key, label, icon]) => {
+    const chips = MODES.filter(([key]) => key !== "warming" || this._data?.warming !== false).map(([key, label, icon]) => {
       const img = icon ? `<img class="mi" src="${new URL(`${icon}?v=${VERSION}`, ICON_BASE).href}" alt="">` : "";
       return `<span class="chip ${this._mode === key ? "on" : ""}" data-m="${key}">${img}${label}</span>`;
     });
@@ -1336,6 +1385,27 @@ class SeaStateCard extends HTMLElement {
   _renderLegend() {
     if (!this._legend) return;
     const imp = this._imperial();
+    if (this._mode === "warming") {
+      const span = ANOM_MAX - ANOM_MIN;
+      const grad = ANOM_STOPS_LIST.map(([c, col]) => `rgb(${col[0]},${col[1]},${col[2]}) ${(((c - ANOM_MIN) / span) * 100).toFixed(1)}%`);
+      this._legend.querySelector(".lt").textContent = `Sea surface temperature vs normal (${imp ? "°F" : "°C"})`;
+      this._legend.querySelector(".bar").style.background = `linear-gradient(90deg, ${grad.join(", ")})`;
+      const ticks = [-4, -2, 0, 2, 4].map((c) => (imp ? Math.round(c * 1.8) : c));
+      this._legend.querySelector(".ticks").innerHTML = ticks.map((t) => `<span>${t > 0 ? "+" : ""}${t}</span>`).join("");
+      const hot = anomColor(3), cold = anomColor(-3);
+      this._legend.querySelector(".row").innerHTML = `<span><i style="background:rgb(${hot.join(",")})"></i>Warmer than normal</span><span><i style="background:rgb(${cold.join(",")})"></i>Colder than normal</span><span><i style="background:${CATEGORY_COLORS[3]}"></i>Cyclone</span>`;
+      const st = this._legend.querySelector(".st");
+      const ws = this._data?.sources?.warming;
+      const day = this._grid?.warming?.time ? new Date(this._grid.warming.time).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+      if (ws && ws.error && !this._grid?.warming) {
+        st.textContent = "Ocean warming not reachable yet · NOAA Coral Reef Watch";
+        st.classList.add("bad");
+      } else {
+        st.textContent = this._grid?.warming ? `NOAA Coral Reef Watch${day ? ` · ${day}` : ""} · vs 1985-2012 normal` : "Loading NOAA Coral Reef Watch...";
+        st.classList.remove("bad");
+      }
+      return;
+    }
     const ticks = imp ? [0, 3, 6, 10, 15, 25, 40] : [0, 1, 2, 4, 6, 9, 14];
     const maxM = 14;
     const grad = WAVE_STOPS.filter((s) => s[0] <= maxM).map(([m, c]) => `rgb(${c[0]},${c[1]},${c[2]}) ${((m / maxM) * 100).toFixed(1)}%`);
@@ -1353,7 +1423,7 @@ class SeaStateCard extends HTMLElement {
     const st = this._legend.querySelector(".st");
     const src = this._data?.sources || {};
     const bad = Object.entries(src).filter(([, s]) => s.enabled && s.error);
-    const NAMES = { ocean: "Waves", weather: "Weather", spots: "Spots", cyclones: "Cyclones (GDACS)" };
+    const NAMES = { ocean: "Waves", weather: "Weather", spots: "Spots", cyclones: "Cyclones (GDACS)", warming: "Ocean warming (NOAA)" };
     if (bad.length) {
       st.textContent = `${bad.map(([k]) => NAMES[k] || k).join(", ")} not reachable · last data shown`;
       st.classList.add("bad");
@@ -1807,6 +1877,10 @@ class SeaStateCard extends HTMLElement {
       parts.push(`<div class="line"><span class="ic">💨</span><span class="tx">Wind ${this._speed(now.wind_kmh)} from ${compass(now.wind_dir)} · <b>${esc(WIND_KINDS[now.wind_kind] || "")}</b>${now.gust_kmh ? `<div class="muted">gusts ${this._speed(now.gust_kmh)} · Beaufort ${now.beaufort ?? beaufort(now.wind_kmh)}</div>` : ""}</span></div>`);
     }
     if (now.water_c != null) parts.push(`<div class="line"><span class="ic">🌡</span><span class="tx">Water ${this._temp(now.water_c)}<div class="muted">${esc(now.wetsuit || "")}</div></span></div>`);
+    if (s.sst_anom != null) {
+      const ac = anomColor(s.sst_anom);
+      parts.push(`<div class="line"><span class="ic">🔥</span><span class="tx">Sea <b style="color:rgb(${ac.join(",")})">${this._anom(s.sst_anom)}</b> vs normal<div class="muted">${esc(warmingWords(s.sst_anom))}${s.bleaching ? ` · ${esc(BAA_NAMES[s.bleaching] || "")}` : ""} · NOAA Coral Reef Watch</div></span></div>`);
+    }
     if (now.sea_state) parts.push(`<div class="line"><span class="ic">🌊</span><span class="tx">Sea state ${esc(SEA_STATE_NAMES[now.sea_state] || now.sea_state)} (Douglas ${now.douglas}) · waves ${this._len(now.wave_height_m)}</span></div>`);
     const tides = s.tides || [];
     if (tides.length) {
@@ -1950,6 +2024,17 @@ class SeaStateCard extends HTMLElement {
     const o = this._oceanAt(ll.lat, ll.lon);
     const w = this._weatherAt(ll.lat, ll.lon);
     const parts = [];
+    const wa = this._mode === "warming" ? this._warmAt(ll.lat, ll.lon) : null;
+    if (wa && wa.sea > 0.3) {
+      const col = anomColor(wa.a);
+      parts.push(`<div class="badges"><span class="badge" style="background:rgb(${col.join(",")})">${esc(warmingWords(wa.a).toUpperCase())}</span>${wa.baa ? `<span class="badge soft">${esc(BAA_NAMES[wa.baa] || "")}</span>` : ""}</div>`);
+      parts.push(`<div class="head"><div><div class="big">${this._anom(wa.a)}</div><div class="muted">sea surface vs normal for the season</div></div></div>`);
+      const day = this._field?.warming?.time ? new Date(this._field.warming.time).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
+      parts.push(`<div class="muted" style="margin-top:6px">NOAA Coral Reef Watch${day ? `, ${day}` : ""}, compared with 1985-2012. 2° grid, coastal values are rough.</div>`);
+      parts.push(`<div class="links"><a href="https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php" target="_blank" rel="noopener">NOAA Coral Reef Watch</a></div>`);
+      this._infoShell("Ocean warming", `${Math.abs(ll.lat).toFixed(1)}°${ll.lat >= 0 ? "N" : "S"} ${Math.abs(ll.lon).toFixed(1)}°${ll.lon >= 0 ? "E" : "W"}`, parts.join(""));
+      return;
+    }
     if (o && o.sea > 0.4) {
       const [code, label] = douglas(o.h);
       const col = waveColor(o.h);
@@ -2121,6 +2206,12 @@ class SeaStateCard extends HTMLElement {
     const f = this._field?.ocean;
     const amount = this._waveAmount();
     const fine = f && f.fine;
+    const wf = this._field?.warming;
+    if (this._mode === "warming" && wf) {
+      const layer = { field: wf.fine.data, mask: wf.fineMask.data, nlat: wf.fine.nlat, nlon: wf.fine.nlon, lat0: wf.lat0, lon0: wf.lon0, step: wf.fine.step, amount: 0.8, lut: ANOM_LUT, vmin: ANOM_MIN, vmax: ANOM_MAX };
+      renderEarth(this._cEarth, this._earth, this._frame(), this._sun || sunDirection(this._now()), W, H, R, layer, this._allDay());
+      return;
+    }
     const waves = f && amount > 0
       ? (fine
         ? { field: fine.data, mask: f.fineMask.data, nlat: fine.nlat, nlon: fine.nlon, lat0: f.lat0, lon0: f.lon0, step: fine.step, amount }
@@ -2163,7 +2254,7 @@ class SeaStateCard extends HTMLElement {
       ctx.fill("evenodd");
     }
 
-    if (this._config.crests !== false && this._field?.ocean) this._drawCrests(ctx, dt, G, R, zoom, zf, low, sun);
+    if (this._config.crests !== false && this._field?.ocean && this._mode !== "warming") this._drawCrests(ctx, dt, G, R, zoom, zf, low, sun);
     const weatherOn = this._showWeather() || this._mode === "surf";
     if (this._config.clouds !== false && this._field?.weather && weatherOn) this._drawClouds(ctx, dt, G, R, zoom, zf, low, sun);
     if (this._showWeather()) this._drawStorms(ctx, G, R, zoom, t, hits);
@@ -2887,7 +2978,7 @@ const EDITOR_SCHEMA = [
   { name: "title", selector: { text: {} } },
   {
     name: "mode",
-    selector: { select: { mode: "dropdown", options: [{ value: "all", label: "All" }, { value: "ocean", label: "Ocean & weather" }, { value: "surf", label: "Surf" }] } },
+    selector: { select: { mode: "dropdown", options: [{ value: "all", label: "All" }, { value: "ocean", label: "Ocean & weather" }, { value: "surf", label: "Surf" }, { value: "warming", label: "Ocean warming" }] } },
   },
   {
     name: "center",
@@ -3279,7 +3370,10 @@ class SeaStateSpotCard extends HTMLElement {
       const wc = now.wind_kind === "offshore" || now.wind_kind === "glassy" ? "#3fd47c" : now.wind_kind === "onshore" ? "#ff7a5c" : "#ffcf3a";
       tiles.push(tile("Wind", `${this._speed(now.wind_kmh)} ${compass(now.wind_dir)}`, `<span style="color:${wc};font-weight:650">${esc(WIND_KINDS[now.wind_kind] || "")}</span>${now.gust_kmh ? ` · gusts ${this._speed(now.gust_kmh)}` : ""}`));
     }
-    if (this._show("water") && now.water_c != null) tiles.push(tile("Water", this._temp(now.water_c), esc(now.wetsuit || "")));
+    if (this._show("water") && now.water_c != null) {
+      const anom = s.sst_anom != null ? ` · <span style="color:rgb(${anomColor(s.sst_anom).join(",")});font-weight:650">${this._anom(s.sst_anom)} vs normal</span>` : "";
+      tiles.push(tile("Water", this._temp(now.water_c), `${esc(now.wetsuit || "")}${anom}`));
+    }
     if (this._show("tide")) {
       const ts = Date.now() / 1000;
       const next = (s.tides || []).filter((t) => t.time > ts).slice(0, 2);
@@ -3326,7 +3420,7 @@ class SeaStateSpotCard extends HTMLElement {
   }
 }
 
-for (const m of ["_imperial", "_len", "_lenRange", "_speed", "_temp", "_dist", "_compassSvg", "_chartSvg", "_now", "_camsOn", "_camsHtml", "_loadCams", "_sharksOn", "_sharksHtml", "_loadSharks"]) {
+for (const m of ["_imperial", "_len", "_lenRange", "_speed", "_temp", "_anom", "_dist", "_compassSvg", "_chartSvg", "_now", "_camsOn", "_camsHtml", "_loadCams", "_sharksOn", "_sharksHtml", "_loadSharks"]) {
   SeaStateSpotCard.prototype[m] = SeaStateCard.prototype[m];
 }
 

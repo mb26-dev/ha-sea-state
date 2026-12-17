@@ -4,7 +4,7 @@ from __future__ import annotations
 
 DOMAIN = "sea_state"
 NAME = "Sea State Forecast"
-VERSION = "0.2.1"
+VERSION = "0.3.0b1"
 
 CONF_SOURCES = "sources"
 CONF_HOME_SPOT = "home_spot"
@@ -15,6 +15,7 @@ CONF_CYCLONE_RADIUS = "cyclone_radius_km"
 CONF_GRID_HOURS = "grid_hours"
 CONF_WINDY_KEY = "windy_api_key"
 CONF_SHARK_ALERTS = "shark_alerts"
+CONF_WARMING = "ocean_warming"
 
 SOURCE_OCEAN = "ocean"
 SOURCE_WEATHER = "weather"
@@ -36,12 +37,14 @@ DEFAULT_FIRING = 3.5
 DEFAULT_CYCLONE_RADIUS = 800
 DEFAULT_GRID_HOURS = "12"
 DEFAULT_SHARK_ALERTS = True
+DEFAULT_WARMING = True
 GRID_HOURS_OPTIONS = ["6", "12", "24"]
 
 # polling
 UPDATE_INTERVAL_MINUTES = 5
 SPOT_MINUTES = 360
 CYCLONE_MINUTES = 30
+WARMING_MINUTES = 720  # the NOAA product changes once a day
 BACKOFF_MINUTES = 60  # longest wait after repeated failures
 FIRST_BACKOFF_MINUTES = 5  # first retry after a timeout or network error, doubled each time
 RATE_LIMIT_BACKOFF_MINUTES = 120

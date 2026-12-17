@@ -25,6 +25,7 @@ grid = load("grid")
 cyclones = load("cyclones")
 spots = load("spots")
 sharks = load("sharks")
+warming = load("warming")
 
 NOW = datetime(2026, 11, 18, 6, 30, tzinfo=timezone.utc)
 
@@ -422,3 +423,30 @@ def test_webcams_parse():
     assert cams[0]["image"] == "https://img/2t.jpg" and cams[1]["image"] == "https://img/1p.jpg"
     assert cams[1]["distance_km"] == 0.0 and cams[0]["link"] == "https://windy.com/webcams/2"
     assert parse_webcams({}, 0, 0) == []
+
+
+def test_warming():
+    url = warming.warming_url()
+    assert "CRW_SSTANOMALY%5B(last)%5D%5B(89.975):40:(-89.975)%5D%5B(-179.975):40:(179.975)%5D" in url
+    assert ",CRW_BAA%5B" in url
+    # ERDDAP table: north to south like the server, land as null
+    rows = []
+    for lat in (89.975, 87.975, 85.975):
+        for lon in (-179.975, -177.975, -175.975, -173.975):
+            anom = None if lon == -173.975 else round(lat - 85 + (lon + 180) / 10, 2)
+            rows.append(["2026-12-15T12:00:00Z", lat, lon, anom, 2 if anom and anom > 4 else 0])
+    payload = {"table": {"columnNames": ["time", "latitude", "longitude", "CRW_SSTANOMALY", "CRW_BAA"], "rows": rows}}
+    packed = warming.parse_warming(payload)
+    assert packed["nlat"] == 3 and packed["nlon"] == 4 and packed["step"] == 2.0
+    assert packed["lat0"] == 85.975 and packed["lon0"] == -179.975
+    assert packed["anom"][0] == 10  # south row first: 85.975, -179.975 -> 0.975 + 0.0025
+    assert packed["anom"][3] is None
+    hit = warming.warming_at(packed, 89.9, -174.0)  # land cell, nearest sea cell next to it
+    assert hit and hit["anom_c"] == 5.4 and hit["baa"] == 2
+    assert warming.warming_at(packed, 10.0, 0.0) is None
+    assert warming.warming_label(2.4) == "Marine heatwave" and warming.warming_label(0.3) == "Near normal"
+    try:
+        warming.parse_warming({"table": {"columnNames": ["x"], "rows": [[1]]}})
+        raise AssertionError("bad columns accepted")
+    except ValueError:
+        pass

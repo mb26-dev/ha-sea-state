@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg" alt="HACS Default"></a>
-  <a href="https://github.com/mb26-dev/ha-sea-state/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/.github/badge-release.svg" alt="Release v0.2.1"></a>
+  <a href="https://github.com/mb26-dev/ha-sea-state/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/.github/badge-release.svg" alt="Release v0.3.0b1"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2025.1%2B-blue" alt="Home Assistant">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT"></a>
   <a href="https://ko-fi.com/mb26dev"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
@@ -70,7 +70,8 @@ No API key, no account. Only the optional webcams need a free Windy key.
 - **Shark areas:** spots where sharks are part of the local ecosystem get a small shark marker, and their details name the species, the local safety measures and the official live service for the area
 - **Live SharkSmart alerts (Australia):** official shark sightings, tagged shark detections and drone and drumline notices within 30 km of a spot, as issued by SharkSmart, with the time they were issued. No key or account needed
 - **Tagged shark journeys:** every tagged shark detected in the last 24 hours appears on the globe with a pulsing ping and a line back to where it was tagged, for example a white shark that swam 900 km up the coast of New South Wales in eight weeks
-- **Three modes:** Ocean & weather, Surf, or All, plus a **Firing** filter for the spots that work right now
+- **Ocean warming:** how much warmer or colder the sea is than normal for the season, from blue to deep red, with marine heatwaves and coral bleaching alerts from NOAA Coral Reef Watch. Surf spots show the difference in their details. No key needed
+- **Four modes:** Ocean & weather, Surf, Ocean warming, or All, plus a **Firing** filter for the spots that work right now
 - **Region buttons:** surf regions (Hawaii, Indonesia, Europe ...) in surf mode, ocean basins (North Atlantic, West Pacific, Andaman Sea ...) in ocean mode, each with its number of firing spots or storms
 - **Forecast button:** play the next 48 hours: waves, wind, clouds, rain and cyclones move on the globe, surfers change with the forecast
 - Tap a **spot** for its rating, surf height, primary and secondary swell, wind (offshore, cross-shore or onshore), water temperature with wetsuit tip, sea state, tide times, a 48 hour rating chart with the tide curve, the best window for each of the next 7 days and a swell window compass
@@ -146,6 +147,8 @@ All settings are done in the UI and can be changed later under **Configure**:
 | Global waves and weather update | every 12 hours | 6, 12 or 24 hours. The grid forecast covers 48 hours. |
 | Custom spots | empty | Your own breaks, one per line: `name, lat, lon, swell direction[, offshore wind direction[, min, ideal, max surf height in m]]`, for example `My Reef, 7.81, 98.29, 250, 90, 0.5, 1.2, 2.5`. Directions are where the swell and the offshore wind come **from**, in degrees. |
 | Windy webcams API key | empty | Optional. Shows up to 3 webcams near a spot in its details. See [Webcams](#webcams). |
+| Live SharkSmart alerts | on | Official shark alerts near Australian spots and tagged shark journeys on the globe. See [Live SharkSmart alerts](#live-sharksmart-alerts-australia). |
+| Ocean warming | on | The Ocean warming mode and the difference to normal in the spot details, from NOAA Coral Reef Watch, downloaded twice a day. |
 
 **Open-Meteo usage:** the free Open-Meteo API allows 10,000 calls per day for non-commercial use, and every location in a request counts as one call. With the defaults Sea State Forecast uses about **4,600 calls per day** (global waves on a 6° grid, about 1,100 ocean points, and weather on a 9° grid, 760 points, every 12 hours; the 112 spots every 6 hours, waves and wind). Requests are split into chunks with pauses so the per minute limit is never reached. If you run other integrations that use Open-Meteo, set the global update to every 24 hours. The NASA Earth images (about 3 MB) are downloaded once; if [Orbitarium](https://github.com/mb26-dev/ha-orbitarium) or [Magmarium](https://github.com/mb26-dev/ha-magmarium) is installed, their images are used and nothing is downloaded.
 
@@ -161,7 +164,7 @@ All options are optional:
 type: custom:sea-state-card
 title: Sea State
 height: 480            # height in px
-mode: all              # all, ocean or surf
+mode: all              # all, ocean, surf or warming
 center: home           # home, world, a surf region, an ocean basin (see below) or [lat, lon]
 zoom: 1.6              # 1 shows the whole globe
 units: auto            # auto (like Home Assistant), metric or imperial
@@ -362,6 +365,7 @@ A star on GitHub, a bug report or a screenshot of your dashboard helps just as m
 - Shark areas link to the official services listed above; their data stays with them
 - Live shark alerts: [SharkSmart](https://www.sharksmart.nsw.gov.au/), provided through the Mobiddiction M4 platform
 - Webcams (optional, with your own key): webcams provided by [windy.com](https://www.windy.com) through the Windy Webcams API
+- Ocean warming (sea surface temperature anomaly and bleaching alerts): [NOAA Coral Reef Watch](https://coralreefwatch.noaa.gov), daily global 5 km product, through NOAA CoastWatch ERDDAP
 - Lightning strikes: [Blitzortung.org](https://www.blitzortung.org) through the Blitzortung integration for Home Assistant; map tiles of the lightning card: [NASA GIBS](https://earthdata.nasa.gov/gibs) (Blue Marble shaded relief, VIIRS true colour, coastlines)
 - Lightning marker: original artwork by mb26-dev
 - Waves, crests, clouds, rain and cyclone spirals on the globe are drawn by the card itself

@@ -30,6 +30,7 @@ from .const import (
     CONF_GRID_HOURS,
     CONF_HOME_SPOT,
     CONF_SHARK_ALERTS,
+    CONF_WARMING,
     CONF_SOURCES,
     CONF_WATCHED,
     CONF_WINDY_KEY,
@@ -39,6 +40,7 @@ from .const import (
     DEFAULT_GRID_HOURS,
     DEFAULT_HOME_SPOT,
     DEFAULT_SHARK_ALERTS,
+    DEFAULT_WARMING,
     DEFAULT_SOURCES,
     DEFAULT_WATCHED,
     DOMAIN,
@@ -102,6 +104,9 @@ def _schema(defaults: dict[str, Any]) -> vol.Schema:
             ),
             vol.Optional(
                 CONF_SHARK_ALERTS, default=bool(defaults.get(CONF_SHARK_ALERTS, DEFAULT_SHARK_ALERTS))
+            ): BooleanSelector(),
+            vol.Optional(
+                CONF_WARMING, default=bool(defaults.get(CONF_WARMING, DEFAULT_WARMING))
             ): BooleanSelector(),
         }
     )

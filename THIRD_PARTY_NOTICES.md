@@ -36,6 +36,10 @@ The lightning card shows the strikes that the Blitzortung integration for Home A
 
 The map of the lightning card is loaded by the browser from [NASA GIBS](https://earthdata.nasa.gov/gibs) (Global Imagery Browse Services): Blue Marble shaded relief and bathymetry, VIIRS corrected reflectance true colour and coastlines. NASA imagery is generally not subject to copyright in the United States; credit "NASA GIBS".
 
+## NOAA Coral Reef Watch
+
+The ocean warming layer uses the daily global 5 km sea surface temperature anomaly and Bleaching Alert Area of [NOAA Coral Reef Watch](https://coralreefwatch.noaa.gov) (CoralTemp v3.1), read through the NOAA CoastWatch ERDDAP server on a coarse 2° grid. NOAA data is in the public domain; credit "NOAA Coral Reef Watch".
+
 ## Artwork
 
 The surfers, waves, clouds, rain, lightning, cyclone spirals, the lightning marker and the brand images are original artwork by mb26-dev.

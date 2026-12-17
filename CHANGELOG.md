@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0b1
+
+- **Ocean warming mode** on the globe: how much warmer or colder the sea surface is than normal for the season, from NOAA Coral Reef Watch (daily, compared with 1985-2012). Marine heatwaves glow red, like the record warm water off California right now
+- Tap the sea in this mode for the exact difference and the coral bleaching alert level
+- Spot details and the spot card show the difference next to the water temperature, for example "+2.4 °C vs normal · Marine heatwave"
+- New option *Ocean warming* (on by default); the data is downloaded twice a day, no key needed
+
 ## 0.2.1
 
 - Custom spots get their forecast right after you add them. Until now new spots waited for the next regular spot update, which can be up to 6 hours away (#1)
