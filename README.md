@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg" alt="HACS Default"></a>
-  <a href="https://github.com/mb26-dev/ha-sea-state/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/.github/badge-release.svg" alt="Release v0.3.0b1"></a>
+  <a href="https://github.com/mb26-dev/ha-sea-state/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/.github/badge-release.svg" alt="Release v0.3.0b2"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2025.1%2B-blue" alt="Home Assistant">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT"></a>
   <a href="https://ko-fi.com/mb26dev"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
@@ -365,7 +365,7 @@ A star on GitHub, a bug report or a screenshot of your dashboard helps just as m
 - Shark areas link to the official services listed above; their data stays with them
 - Live shark alerts: [SharkSmart](https://www.sharksmart.nsw.gov.au/), provided through the Mobiddiction M4 platform
 - Webcams (optional, with your own key): webcams provided by [windy.com](https://www.windy.com) through the Windy Webcams API
-- Ocean warming (sea surface temperature anomaly and bleaching alerts): [NOAA Coral Reef Watch](https://coralreefwatch.noaa.gov), daily global 5 km product, through NOAA CoastWatch ERDDAP
+- Ocean warming (sea surface temperature anomaly and bleaching alerts): [NOAA Coral Reef Watch](https://coralreefwatch.noaa.gov), daily global 5 km product, through the ERDDAP servers of [PacIOOS](https://www.pacioos.hawaii.edu) and NOAA CoastWatch
 - Lightning strikes: [Blitzortung.org](https://www.blitzortung.org) through the Blitzortung integration for Home Assistant; map tiles of the lightning card: [NASA GIBS](https://earthdata.nasa.gov/gibs) (Blue Marble shaded relief, VIIRS true colour, coastlines)
 - Lightning marker: original artwork by mb26-dev
 - Waves, crests, clouds, rain and cyclone spirals on the globe are drawn by the card itself

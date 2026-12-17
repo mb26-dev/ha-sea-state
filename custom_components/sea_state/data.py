@@ -75,14 +75,14 @@ from .grid import (
 from .sharks import shark_info
 from .spots import REGIONS, builtin_spots, parse_custom_spots
 from .surf import evaluate_spot, nearest_spot
-from .warming import parse_warming, warming_at, warming_url
+from .warming import ERDDAP_SOURCES, parse_warming, warming_at, warming_url
 
 _LOGGER = logging.getLogger(__name__)
 
 USER_AGENT = f"HomeAssistant-SeaState/{VERSION} (+https://github.com/mb26-dev/ha-sea-state)"
 HTTP_TIMEOUT = aiohttp.ClientTimeout(total=90)
-# the ERDDAP server is slow, the warming grid is fetched only twice a day
-WARMING_TIMEOUT = aiohttp.ClientTimeout(total=180)
+# fetched only twice a day; a slow mirror gets a minute before the next one is tried
+WARMING_TIMEOUT = aiohttp.ClientTimeout(total=60)
 IMAGE_TIMEOUT = aiohttp.ClientTimeout(total=180)
 MONTH_NAMES = [
     "january", "february", "march", "april", "may", "june",
@@ -421,13 +421,16 @@ class SeaStateData:
             self.on_change()
 
     async def _refresh_warming(self) -> None:
-        try:
-            data = await self._get_json(warming_url(), timeout=WARMING_TIMEOUT, raw_url=True)
-        except FeedError as err:
-            if "HTTP 4" not in str(err):
-                raise
-            # latitude axis the other way round on this server
-            data = await self._get_json(warming_url(north_first=False), timeout=WARMING_TIMEOUT, raw_url=True)
+        data = None
+        errors: list[str] = []
+        for base in ERDDAP_SOURCES:
+            try:
+                data = await self._get_json(warming_url(base), timeout=WARMING_TIMEOUT, raw_url=True)
+                break
+            except FeedError as err:
+                errors.append(f"{base.split('/')[2]}: {err}")
+        if data is None:
+            raise FeedError("; ".join(errors))
         packed = await self.hass.async_add_executor_job(parse_warming, data)
         if not packed:
             raise FeedError("no ocean warming data in the answer")

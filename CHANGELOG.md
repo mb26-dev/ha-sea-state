@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0b2
+
+- Ocean warming loads from the PacIOOS mirror of NOAA Coral Reef Watch (University of Hawaii), which answers in a few seconds from everywhere; NOAA CoastWatch is the fallback. The first server could not be reached from Asia
+
 ## 0.3.0b1
 
 - **Ocean warming mode** on the globe: how much warmer or colder the sea surface is than normal for the season, from NOAA Coral Reef Watch (daily, compared with 1985-2012). Marine heatwaves glow red, like the record warm water off California right now

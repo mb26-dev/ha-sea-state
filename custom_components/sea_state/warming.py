@@ -1,7 +1,9 @@
 """Ocean warming: daily sea surface temperature anomaly and coral bleaching alerts.
 
 Source: NOAA Coral Reef Watch daily global 5 km product (CoralTemp v3.1), read through
-NOAA CoastWatch ERDDAP with a stride, so only a coarse 2 degree grid is downloaded.
+an ERDDAP server with a stride, so only a coarse 2 degree grid is downloaded. PacIOOS
+(University of Hawaii) mirrors the product and answers quickly worldwide; NOAA
+CoastWatch West Coast is the fallback.
 The anomaly is the difference to the 1985-2012 climatology for the same day of year.
 Pure functions only (no aiohttp), so the tests can load this module directly.
 """
@@ -11,7 +13,10 @@ from __future__ import annotations
 import math
 from typing import Any
 
-ERDDAP_URL = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/NOAA_DHW.json"
+ERDDAP_SOURCES = (
+    "https://pae-paha.pacioos.hawaii.edu/erddap/griddap/dhw_5km.json",
+    "https://coastwatch.pfeg.noaa.gov/erddap/griddap/NOAA_DHW.json",
+)
 SOURCE_STEP = 0.05  # degrees of the 5 km product
 STRIDE = 40  # 40 x 0.05 = 2 degrees
 LAT_N, LAT_S = 89.975, -89.975
@@ -31,16 +36,12 @@ BAA_LABELS = {
 }
 
 
-def warming_url(north_first: bool = True) -> str:
-    """ERDDAP request for both variables on the coarse grid.
-
-    The latitude axis of NOAA_DHW runs from north to south; north_first=False is the
-    fallback for a server that lists it the other way round.
-    """
-    lat = f"({LAT_N}):{STRIDE}:({LAT_S})" if north_first else f"({LAT_S}):{STRIDE}:({LAT_N})"
+def warming_url(base: str = ERDDAP_SOURCES[0]) -> str:
+    """ERDDAP request for both variables on the coarse grid (latitude runs north to south)."""
+    lat = f"({LAT_N}):{STRIDE}:({LAT_S})"
     lon = f"({LON_W}):{STRIDE}:({LON_E})"
     part = f"%5B(last)%5D%5B{lat}%5D%5B{lon}%5D"
-    return ERDDAP_URL + "?" + ",".join(f"{v}{part}" for v in VARS)
+    return base + "?" + ",".join(f"{v}{part}" for v in VARS)
 
 
 def _num(value: Any) -> float | None:

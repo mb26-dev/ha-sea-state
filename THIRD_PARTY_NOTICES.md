@@ -38,7 +38,7 @@ The map of the lightning card is loaded by the browser from [NASA GIBS](https://
 
 ## NOAA Coral Reef Watch
 
-The ocean warming layer uses the daily global 5 km sea surface temperature anomaly and Bleaching Alert Area of [NOAA Coral Reef Watch](https://coralreefwatch.noaa.gov) (CoralTemp v3.1), read through the NOAA CoastWatch ERDDAP server on a coarse 2° grid. NOAA data is in the public domain; credit "NOAA Coral Reef Watch".
+The ocean warming layer uses the daily global 5 km sea surface temperature anomaly and Bleaching Alert Area of [NOAA Coral Reef Watch](https://coralreefwatch.noaa.gov) (CoralTemp v3.1), read on a coarse 2° grid through the ERDDAP servers of PacIOOS (Pacific Islands Ocean Observing System, University of Hawaii) and NOAA CoastWatch. NOAA data is in the public domain; credit "NOAA Coral Reef Watch".
 
 ## Artwork
 

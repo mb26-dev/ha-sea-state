@@ -427,7 +427,7 @@ def test_webcams_parse():
 
 def test_warming():
     url = warming.warming_url()
-    assert "CRW_SSTANOMALY%5B(last)%5D%5B(89.975):40:(-89.975)%5D%5B(-179.975):40:(179.975)%5D" in url
+    assert url.startswith("https://pae-paha.pacioos.hawaii.edu/") and "CRW_SSTANOMALY%5B(last)%5D%5B(89.975):40:(-89.975)%5D%5B(-179.975):40:(179.975)%5D" in url
     assert ",CRW_BAA%5B" in url
     # ERDDAP table: north to south like the server, land as null
     rows = []

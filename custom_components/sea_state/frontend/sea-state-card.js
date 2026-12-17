@@ -3,7 +3,7 @@
  * https://github.com/mb26-dev/ha-sea-state
  */
 
-import { DEG, ecef, viewFrame, sunDirection, loadEarth, renderEarth, upsampleGrid, waveColor, WAVE_STOPS, ANOM_LUT, ANOM_MIN, ANOM_MAX, ANOM_STOPS_LIST, anomColor } from "./sea-state-earth.js?v=0.3.0b1";
+import { DEG, ecef, viewFrame, sunDirection, loadEarth, renderEarth, upsampleGrid, waveColor, WAVE_STOPS, ANOM_LUT, ANOM_MIN, ANOM_MAX, ANOM_STOPS_LIST, anomColor } from "./sea-state-earth.js?v=0.3.0b2";
 import {
   CONDITION_COLORS,
   CONDITION_LABELS,
@@ -16,7 +16,7 @@ import {
 } from "./sea-state-art.js?v=0.1.0b9";
 import "./sea-state-lightning.js?v=0.1.0b9";
 
-const VERSION = "0.3.0b1";
+const VERSION = "0.3.0b2";
 
 // animated SVG markers, shown as <img> above the globe so their own animations run
 const ICON_BASE = new URL("./icons/", import.meta.url);
