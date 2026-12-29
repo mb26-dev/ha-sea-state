@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg" alt="HACS Default"></a>
-  <a href="https://github.com/mb26-dev/ha-sea-state/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/.github/badge-release.svg" alt="Release v0.3.0b4"></a>
+  <a href="https://github.com/mb26-dev/ha-sea-state/releases"><img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/.github/badge-release.svg" alt="Release v0.3.0"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2025.1%2B-blue" alt="Home Assistant">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT"></a>
   <a href="https://ko-fi.com/mb26dev"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
@@ -26,6 +26,10 @@ No API key, no account. Only the optional webcams need a free Windy key.
 </p>
 
 ## 📸 Screenshots
+
+**Ocean warming:** how much warmer or colder the sea is than normal for the season. El Niño glows as a red band along the equator, and the marine heatwave off California stands out along the coast
+
+<img src="https://raw.githubusercontent.com/mb26-dev/ha-sea-state/main/docs/images/ocean-warming.jpg" alt="Globe over the Pacific in Ocean warming mode: a deep red El Nino band along the equator, red water along the coast of California and Mexico, blue patches of colder water in the North Pacific, and the legend from minus 4 to plus 4 degrees">
 
 **Tagged shark journeys on the globe:** every tagged shark detected in the last 24 hours, with its species and journey. This white shark was tagged at Merimbula eight weeks ago and is now 926 km further north at Evans Head
 

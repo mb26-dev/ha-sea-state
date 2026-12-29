@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+Everything from the 0.3.0 betas, now stable:
+
+- **Ocean warming mode** on the globe: how much warmer or colder the sea surface is than normal for the season, from NOAA Coral Reef Watch (daily, compared with 1985-2012). Marine heatwaves glow red
+- Tap the sea in this mode for the exact difference, with coral bleaching alerts in the tropics
+- Spot details and the spot card show the difference next to the water temperature
+- New option *Ocean warming* (on by default); the data is downloaded twice a day from PacIOOS (University of Hawaii) with NOAA CoastWatch as the fallback, no key needed
+- **Smoother globe:** turning it no longer stalls now and then, and it no longer spins away after letting go
+
 ## 0.3.0b4
 
 - Turning the globe no longer stalls now and then: the picture buffer of the globe is reused instead of a new one every frame, which kept the browser's memory cleanup busy
